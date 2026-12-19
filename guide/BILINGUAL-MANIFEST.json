@@ -36,6 +36,7 @@
     {"id": "profile-skills-distribution-2026-10-15", "en": "profiles/skills-distribution-2026-10-15.md", "zh-CN": "profiles/skills-distribution-2026-10-15.zh-CN.md"},
     {"id": "profile-cloudflare-deployment-2026-10-15", "en": "profiles/cloudflare-deployment-2026-10-15.md", "zh-CN": "profiles/cloudflare-deployment-2026-10-15.zh-CN.md"},
     {"id": "profile-openai-entrypoints-2026-10-15", "en": "profiles/openai-entrypoints-2026-10-15.md", "zh-CN": "profiles/openai-entrypoints-2026-10-15.zh-CN.md"},
-    {"id": "profile-async-selection-2026-10-15", "en": "profiles/async-selection-2026-10-15.md", "zh-CN": "profiles/async-selection-2026-10-15.zh-CN.md"}
+    {"id": "profile-async-selection-2026-10-15", "en": "profiles/async-selection-2026-10-15.md", "zh-CN": "profiles/async-selection-2026-10-15.zh-CN.md"},
+    {"id": "profile-auth-extensions-2026-12-18", "en": "profiles/auth-extensions-2026-12-18.md", "zh-CN": "profiles/auth-extensions-2026-12-18.zh-CN.md"}
   ]
 }

@@ -16,8 +16,8 @@ import { postJson, startHttpFixture } from "./loopback.js";
  * - an unsupported revision is rejected with `-32022`.
  *
  * This is a deliberately tiny local protocol specimen: it serves
- * `server/discover`, `tools/list`, and one `tools/call` handler only. It is not
- * an SDK, not production compatibility, and not a named-host observation.
+ * `server/discover`, `tools/list`, one `tools/call` handler, and optional fixture
+ * methods. Evidence is limited to this local HTTP endpoint.
  */
 
 export const MCP_REVISION_2026_07_28 = "2026-07-28";
@@ -122,6 +122,7 @@ export function buildWireRequest(input: WireRequestInput): WireRequest {
   const bodyVersion = meta[WIRE_REQUEST_META_KEYS.protocolVersion];
   const headers: Record<string, string> = {
     "content-type": "application/json",
+    accept: "application/json, text/event-stream",
   };
   const protocolVersionHeader =
     input.protocolVersionHeader === undefined
@@ -135,9 +136,13 @@ export function buildWireRequest(input: WireRequestInput): WireRequest {
   const methodHeader =
     input.methodHeader === undefined ? input.method : input.methodHeader;
   if (methodHeader !== null) headers[WIRE_HEADERS.method] = methodHeader;
-  const nameHeader =
-    input.nameHeader === undefined ? namingValue(input) : input.nameHeader;
-  if (nameHeader !== null) headers[WIRE_HEADERS.name] = nameHeader;
+  const expectedName = nameBearingValue(input.method, input.params);
+  if (input.nameHeader !== undefined) {
+    if (input.nameHeader !== null)
+      headers[WIRE_HEADERS.name] = input.nameHeader;
+  } else if (expectedName !== undefined) {
+    headers[WIRE_HEADERS.name] = encodeName(expectedName);
+  }
 
   const body: Record<string, unknown> = {
     jsonrpc: "2.0",
@@ -148,21 +153,42 @@ export function buildWireRequest(input: WireRequestInput): WireRequest {
   return { headers, body };
 }
 
-function namingValue(input: WireRequestInput): string | null {
-  const params = input.params;
-  if (input.method === "tools/call") {
-    return typeof params?.name === "string" ? params.name : null;
-  }
-  if (input.method === "resources/read") {
-    return typeof params?.uri === "string" ? params.uri : null;
-  }
-  if (input.method === "prompts/get") {
-    return typeof params?.name === "string" ? params.name : null;
-  }
-  return null;
+function encodeName(name: string): string {
+  if (
+    /^[\t\x20-\x7e]*$/.test(name) &&
+    name.trim() === name &&
+    !isSentinel(name)
+  )
+    return name;
+  return "=?base64?" + Buffer.from(name).toString("base64") + "?=";
 }
 
-export async function startWireFixture(): Promise<WireFixture> {
+function isSentinel(value: string) {
+  return value.startsWith("=?base64?") && value.endsWith("?=");
+}
+
+function matchesName(header: string, expected: string): boolean {
+  if (!isSentinel(header))
+    return header === expected && encodeName(expected) === header;
+  // Compare canonical UTF-8 bytes, even when the sender encoded a safe ASCII name.
+  return (
+    header.slice("=?base64?".length, -2) ===
+    Buffer.from(expected).toString("base64")
+  );
+}
+
+interface WireExtension {
+  readonly capabilities: Record<string, unknown>;
+  handle(
+    method: string,
+    id: unknown,
+    params: Record<string, unknown>,
+  ): FixtureResult | undefined;
+}
+
+export async function startWireFixture(
+  extension?: WireExtension,
+): Promise<WireFixture> {
   const state: WireFixtureState = {
     executed: [],
     rejections: [],
@@ -180,7 +206,7 @@ export async function startWireFixture(): Promise<WireFixture> {
         body: JSON.stringify({ error: "method_not_allowed" }),
       };
     }
-    return handle(request.body, request.headers, state);
+    return handle(request.body, request.headers, state, extension);
   });
   return {
     endpoint: `${fixture.origin}/mcp`,
@@ -207,6 +233,7 @@ function handle(
   rawBody: string,
   headers: Readonly<Record<string, string>>,
   state: WireFixtureState,
+  extension?: WireExtension,
 ): FixtureResult {
   let parsed: unknown;
   try {
@@ -292,9 +319,9 @@ function handle(
     );
   }
   const expectedName = nameBearingValue(method, params);
-  if (expectedName !== undefined) {
-    const nameHeader = headers[WIRE_HEADERS.name.toLowerCase()];
-    if (!nameHeader) {
+  const nameHeader = headers[WIRE_HEADERS.name.toLowerCase()];
+  if (expectedName !== undefined || nameHeader !== undefined) {
+    if (nameHeader === undefined) {
       return reject(
         state,
         "missing_name_header",
@@ -303,7 +330,7 @@ function handle(
         WIRE_ERROR_CODES.headerMismatch,
       );
     }
-    if (nameHeader !== expectedName) {
+    if (expectedName === undefined || !matchesName(nameHeader, expectedName)) {
       return reject(
         state,
         "name_header_mismatch",
@@ -337,7 +364,10 @@ function handle(
       return ok(id, {
         resultType: "complete",
         supportedVersions: [MCP_REVISION_2026_07_28],
-        capabilities: { tools: {} },
+        capabilities: {
+          tools: {},
+          ...(extension && { extensions: extension.capabilities }),
+        },
         ttlMs: 300_000,
         cacheScope: "public",
         _meta: serverMeta(),
@@ -376,15 +406,18 @@ function handle(
         _meta: serverMeta(),
       });
     }
-    default:
+    default: {
+      const response = extension?.handle(method, id, params ?? {});
+      if (response) return response;
       return reject(
         state,
         "unknown_method",
         method,
         id,
         WIRE_ERROR_CODES.methodNotFound,
-        200,
+        404,
       );
+    }
   }
 }
 
@@ -392,7 +425,16 @@ function nameBearingValue(
   method: string,
   params: Record<string, unknown> | undefined,
 ): string | undefined {
-  if (method === "tools/call" || method === "prompts/get") {
+  if (
+    [
+      "tools/call",
+      "prompts/get",
+      "events/poll",
+      "events/stream",
+      "events/subscribe",
+      "events/unsubscribe",
+    ].includes(method)
+  ) {
     return typeof params?.name === "string" ? params.name : undefined;
   }
   if (method === "resources/read") {

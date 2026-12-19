@@ -8,7 +8,7 @@ Field Lab testing does not pursue one undifferentiated green badge. It localizes
 
 ## Local prerequisites
 
-- Node.js `>=22.23.1`
+- Node.js `^22.23.1 || ^24.0.0 || >=26.0.0`
 - the exact `package-lock.json`
 - Playwright Chromium (required for `test:host` and `test:entrypoint-view`)
 - a clean committed Git revision and a new ignored output path for the package lane
@@ -142,9 +142,9 @@ If source/process checks pass but package creation fails, report an artifact-lan
 npm run test:fixtures
 ```
 
-`npm run test:fixtures` runs four loopback HTTP fixtures and one in-process Events fixture (`wire-2026-07-28`, `skills-over-mcp`, `cloudflare-deployment-seam`, `openai-entrypoint`, `experimental-events`) and prints a one-page `mcp-app-fieldlab-local-fixtures@1` JSON summary. The same contracts are covered by unit tests under `tests/unit/`, and `npm run check` runs both.
+`npm run test:fixtures` runs five loopback HTTP fixtures (`wire-2026-07-28`, `skills-over-mcp`, `cloudflare-deployment-seam`, `openai-entrypoint`, `experimental-events`) and prints a one-page `mcp-app-fieldlab-local-fixtures@1` JSON summary. The same contracts are covered by unit tests under `tests/unit/`, and `npm run check` runs both.
 
-This lane's claim ceiling is `process`, limited to these loopback surrogates. They do not prove: official SDK behavior, named-host compatibility, a real OAuth library or Cloudflare Gateway, a real event consumer/signature/replay, or production tunneling. `experimental-events` stays a separate opt-in; it is not wired into the production server, host harness, or package.
+The evidence ceiling is `process` on loopback. The server advertises Events through `server/discover`. A client can omit its Events extension key. Check `mismatchedNameCode` for `-32020`, `pollWithoutClientExtensionStatus` for `200`, `implicitToolEffects` for `0` and `explicitToolEffects` for `1`. Run `npm test -- tests/unit/experimental-events.test.ts` for pagination, age limits and restart gaps. Real OAuth, Cloudflare Gateway, push/webhook consumption and signing, production tunnels and named hosts require separate observations.
 
 If the kernel refuses the loopback bind (a restricted sandbox), this lane fails for real instead of silently degrading to another transport; a failure is not a passing receipt.
 
@@ -189,4 +189,4 @@ Separate browser check for the entrypoint UI:
 npm run test:entrypoint-view
 ```
 
-Requires already-installed Playwright Chromium; it does not download or install a browser. Checks exact `resources/read` bytes, SDK bridge initialization, no duplicate initial call and the user context action. The sandbox retains `allow-scripts`; a button calls the tool through the bridge rather than relying on blocked native form submission. Real named-host behavior remains unverified.
+Requires already-installed Playwright Chromium; it does not download or install a browser. Checks exact `resources/read` bytes, SDK bridge initialization, one initial call followed by the user context action, and a separate single-call `deepLink` opening that renders the full URL. The sandbox retains `allow-scripts`; a button calls the tool through the bridge rather than relying on blocked native form submission. Real named-host behavior remains unverified.

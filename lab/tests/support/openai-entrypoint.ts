@@ -1,16 +1,17 @@
+import { isIP } from "node:net";
 import { postJson, startHttpFixture } from "./loopback.js";
 import { entrypointHostHtml, entrypointUiAssets } from "./entrypoint-ui.js";
 
 /**
- * OpenAI global/thread entrypoint local fixture.
+ * OpenAI global/thread and deepLink entrypoint local fixture.
  *
  * Official facts (coordinator-verified 2026-10-15, from the
  * `openai/mcp-extensions` `docs/spec.md`): a tool advertises entrypoints as
  * `_meta["openai/ui"].entrypoints` with entries like `{"type":"global"}` and
  * `{"type":"thread"}`; the file entrypoint is a separate contract. Opening an
- * entrypoint is an ordinary `tools/call` with `arguments: {}` — there is no
- * separate entrypoint method. Whether the host shows a global or thread
- * entrypoint is a host UI decision, not a server capability or header.
+ * global/thread entry uses ordinary `tools/call` with `arguments: {}`. The
+ * dedicated 0.3.0 deepLink tool requires the full URL in `arguments.url`.
+ * The host decides whether to show a global or thread entrypoint.
  *
  * The tool schema has optional context fields and `additionalProperties:false`.
  * The same handler returns useful initial content and `structuredContent` when
@@ -40,11 +41,98 @@ export const OPENAI_ALIAS_META_KEYS = {
 } as const;
 
 export const ENTRYPOINT_TOOL_NAME = "inspect_boundary";
+export const DEEP_LINK_TOOL_NAME = "open_boundary_link";
+export const DEEP_LINK_PATTERNS = [
+  "https://docs.example.com/items/*",
+  "https://*.example.com/doc/*",
+] as const;
+export const DEEP_LINK_FIXTURE_URL =
+  "https://docs.example.com/items/42?tab=boundary";
 export const ENTRYPOINT_SCENARIOS = [
   "resource-delivery",
   "optional-capability",
 ] as const;
 export type EntrypointScenario = (typeof ENTRYPOINT_SCENARIOS)[number];
+
+/**
+ * The fixture accepts an HTTP(S) FQDN, optional leading *. and a trailing
+ * path wildcard in patterns. URL normalizes IDNs, case and default ports.
+ */
+function parseDeepLink(value: string, kind: "pattern" | "target") {
+  if (typeof value !== "string" || value !== value.trim()) return null;
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) return null;
+  // URL repairs missing slashes and strips empty credentials and ports.
+  const authority = /^https?:\/\/([^/?#]+)/i.exec(value)?.[1];
+  if (!authority || authority.includes("@") || authority.endsWith(":"))
+    return null;
+  if (kind === "pattern" && /[?#]/.test(value)) return null;
+
+  const url = URL.parse(value);
+  if (!url || url.port === "0") return null;
+  const wildcard = kind === "pattern" && url.hostname.startsWith("*.");
+  const host = url.hostname.slice(wildcard ? 2 : 0).replace(/\.$/, "");
+  if (host.endsWith(".localhost") || isIP(host) || host.length > 253)
+    return null;
+  const labels = host.split(".");
+  const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  if (labels.length < 2 || !labels.every((label) => validLabel.test(label)))
+    return null;
+
+  const { protocol, port, pathname } = url;
+  if (kind === "pattern" && pathname.slice(0, -1).includes("*")) return null;
+  return { protocol, port, host, wildcard, pathname };
+}
+
+export function isValidDeepLinkPattern(pattern: string): boolean {
+  return parseDeepLink(pattern, "pattern") !== null;
+}
+
+export function matchesDeepLinkUrl(
+  rawUrl: string,
+  patterns: readonly string[],
+): boolean {
+  const target = parseDeepLink(rawUrl, "target");
+  if (!target) return false;
+  return patterns.some((pattern) => {
+    const candidate = parseDeepLink(pattern, "pattern");
+    if (
+      !candidate ||
+      target.protocol !== candidate.protocol ||
+      target.port !== candidate.port
+    )
+      return false;
+    const hostMatches = candidate.wildcard
+      ? target.host.endsWith("." + candidate.host)
+      : target.host === candidate.host;
+    if (!hostMatches) return false;
+    return candidate.pathname.endsWith("*")
+      ? target.pathname.startsWith(candidate.pathname.slice(0, -1))
+      : target.pathname === candidate.pathname;
+  });
+}
+
+export function deepLinkToolMeta(
+  patterns: readonly string[] = DEEP_LINK_PATTERNS,
+  uiUri: string = OPENAI_FIXTURE_UI_URI,
+): Record<string, unknown> {
+  return {
+    ui: { resourceUri: uiUri },
+    [OPENAI_UI_META_KEY]: {
+      entrypoints: [{ type: "deepLink", patterns: [...patterns] }],
+    },
+  };
+}
+
+export function deepLinkToolInputSchema(): Record<string, unknown> {
+  return {
+    type: "object",
+    properties: {
+      url: { type: "string" },
+    },
+    required: ["url"],
+    additionalProperties: false,
+  };
+}
 
 export function entrypointToolMeta(
   uiUri: string = OPENAI_FIXTURE_UI_URI,
@@ -86,6 +174,18 @@ export async function startEntrypointFixture(
       return {
         headers: { "content-type": "text/html; charset=utf-8" },
         body: assets.app,
+      };
+    }
+    if (request.path === "/deep-link" && request.method === "GET") {
+      const opened = await callDeepLinkTool(`${fixture.origin}/mcp`, {
+        url: DEEP_LINK_FIXTURE_URL,
+      });
+      if (opened.json.error) {
+        throw new Error(`Deep-link fixture rejected its target URL`);
+      }
+      return {
+        headers: { "content-type": "text/html; charset=utf-8" },
+        body: entrypointHostHtml(opened.json.result, assets.hostScript),
       };
     }
     if (request.path === "/" && request.method === "GET") {
@@ -149,6 +249,12 @@ function dispatch(rawBody: string, uiUri: string, html: string) {
             inputSchema: entrypointToolInputSchema(),
             _meta: entrypointToolMeta(uiUri),
           },
+          {
+            name: DEEP_LINK_TOOL_NAME,
+            description: "Open a matching HTTP/HTTPS boundary link in Desktop.",
+            inputSchema: deepLinkToolInputSchema(),
+            _meta: deepLinkToolMeta(DEEP_LINK_PATTERNS, uiUri),
+          },
         ],
       });
     case "tools/call":
@@ -163,6 +269,38 @@ function callTool(
   params: EntrypointRequest["params"],
   uiUri: string,
 ) {
+  if (params?.name === DEEP_LINK_TOOL_NAME) {
+    const args = params.arguments;
+    if (!isPlainObject(args)) {
+      return jsonRpcError(id, -32602, "arguments_must_be_an_object");
+    }
+    const record = args as Record<string, unknown>;
+    if (Object.keys(record).some((key) => key !== "url")) {
+      return jsonRpcError(id, -32602, "unexpected_deep_link_argument");
+    }
+    if (typeof record.url !== "string" || record.url.length === 0) {
+      return jsonRpcError(id, -32602, "invalid_deep_link_url");
+    }
+    if (!matchesDeepLinkUrl(record.url, DEEP_LINK_PATTERNS)) {
+      return jsonRpcError(id, -32602, "unmatched_deep_link_url");
+    }
+    const parsed = new URL(record.url);
+    return jsonRpcResult(id, {
+      resultType: "complete",
+      content: [
+        {
+          type: "text",
+          text: `Opened deep-link boundary target ${parsed.pathname}.`,
+        },
+      ],
+      structuredContent: {
+        format: "deep-link-opened@1",
+        url: record.url,
+        pathname: parsed.pathname,
+      },
+      _meta: { ui: { resourceUri: uiUri } },
+    });
+  }
   if (params?.name !== ENTRYPOINT_TOOL_NAME) {
     return jsonRpcError(id, -32602, "unknown_tool");
   }
@@ -267,6 +405,68 @@ export async function callFixtureTool(
   return {
     status: response.status,
     json: response.json as EntrypointCallResult["json"],
+  };
+}
+
+export async function callDeepLinkTool(
+  endpoint: string,
+  argumentsInput: Record<string, unknown>,
+): Promise<EntrypointCallResult> {
+  const response = await postJson(endpoint, {
+    jsonrpc: "2.0",
+    id: 4,
+    method: "tools/call",
+    params: { name: DEEP_LINK_TOOL_NAME, arguments: argumentsInput },
+  });
+  return {
+    status: response.status,
+    json: response.json as EntrypointCallResult["json"],
+  };
+}
+
+/**
+ * OpenAI MCP Extensions 0.3.0: Desktop and Web send `openai/notifications/navigate`
+ * and still emit deprecated `ui/notifications/host-context-changed` for compatibility.
+ * Apps that navigate on both without deduplication navigate twice for one link.
+ */
+export interface AppNavigationTracker {
+  readonly history: readonly string[];
+  readonly currentPath: string | null;
+  receive(
+    event:
+      | { readonly kind: "openai/notifications/navigate"; readonly url: string }
+      | { readonly kind: "host-context-changed"; readonly url: string },
+  ): boolean;
+}
+
+export function createAppNavigationTracker(
+  initialPath: string | null = null,
+): AppNavigationTracker {
+  const history: string[] = initialPath ? [initialPath] : [];
+  let sawDedicatedNavigate = false;
+  return {
+    history,
+    get currentPath() {
+      return history[history.length - 1] ?? null;
+    },
+    receive(event) {
+      if (!event.url.startsWith("/") || event.url.includes("#")) {
+        return false;
+      }
+      if (event.kind === "openai/notifications/navigate") {
+        sawDedicatedNavigate = true;
+        if (history[history.length - 1] === event.url) return false;
+        history.push(event.url);
+        return true;
+      }
+      // On hosts that emit openai/notifications/navigate, ignore deprecated
+      // compatibility host-context updates for the same navigation.
+      if (sawDedicatedNavigate || history[history.length - 1] === event.url) {
+        return false;
+      }
+      history.push(event.url);
+      return true;
+    },
   };
 }
 

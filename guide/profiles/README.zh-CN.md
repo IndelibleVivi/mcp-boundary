@@ -19,6 +19,8 @@ Profiles 把 revision-specific requirements 与稳定工程核心分开。选择
 
 - [Cloudflare 授权与代理路径](cloudflare-deployment-2026-10-15.zh-CN.md) — assessed `2026-10-15`; extension and host behavior.
 
-- [OpenAI 原生入口](openai-entrypoints-2026-10-15.zh-CN.md) — assessed `2026-10-15`; extension and host behavior.
+- [OpenAI 原生入口](openai-entrypoints-2026-10-15.zh-CN.md) — 初次评估 `2026-10-15`，复评 `2026-12-18`（OpenAI MCP Extensions `0.3.0`）；extension and host behavior.
 
-- [Tasks、Events 与 Code Mode 选型](async-selection-2026-10-15.zh-CN.md) — assessed `2026-10-15`; extension and host behavior.
+- [Tasks、Events 与 Code Mode 选型](async-selection-2026-10-15.zh-CN.md) — 初次评估 `2026-10-15`，复评 `2026-12-18`（`SEP-3415` Events Beta）；extension and host behavior.
+
+- [授权扩展（ext-auth）](auth-extensions-2026-12-18.zh-CN.md) — 评估 `2026-12-18`（`oauth-client-credentials` 与 `enterprise-managed-authorization` Stable）；extension and authorization behavior.

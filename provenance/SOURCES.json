@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "recorded_at": "2026-11-06",
-  "project_version": "0.3.0",
+  "recorded_at": "2026-12-18",
+  "project_version": "0.4.0",
   "exact_copies": [
     {
       "source_project": "MCP Server Engineering Field Guide",
@@ -247,6 +247,26 @@
       "url": "https://github.com/openai/mcp-extensions/commit/0d3425887542226f4bfff0267b19f59916d02e1c",
       "assessed_at": "2026-11-06",
       "purpose": "October 21 OpenAI 0.2.1 documentation: Desktop WebMCP, context groups, mentions, mobile drafts and form guidance."
+    },
+    {
+      "url": "https://github.com/openai/mcp-extensions/blob/main/CHANGELOG.md",
+      "assessed_at": "2026-12-18",
+      "purpose": "OpenAI MCP Extensions 0.2.2 (2026-12-10) and 0.3.0 (2026-12-15): deepLink entrypoints, domain verification, openai/notifications/navigate, mobile ui/message resource-link parity, annotations, localNetwork/loopbackNetwork permissions, resource pickers, and requestFormInput."
+    },
+    {
+      "url": "https://modelcontextprotocol.io/seps/3415-events-extension",
+      "assessed_at": "2026-12-18",
+      "purpose": "Final SEP-3415 and Beta io.modelcontextprotocol/events specification: server/discover negotiation, events/list, poll/push/webhook delivery modes, cursor lifecycle, and -32023..-32027 JSON-RPC error codes."
+    },
+    {
+      "url": "https://modelcontextprotocol.io/extensions/auth/overview",
+      "assessed_at": "2026-12-18",
+      "purpose": "Stable ext-auth specifications: io.modelcontextprotocol/oauth-client-credentials (RFC 7523 / RFC 10070) and io.modelcontextprotocol/enterprise-managed-authorization (RFC 8693 ID-JAG token exchange)."
+    },
+    {
+      "url": "https://modelcontextprotocol.io/extensions/client-matrix",
+      "assessed_at": "2026-12-18",
+      "purpose": "Official MCP extension client support matrix across Apps, Auth, Skills, Tasks, and Events."
     }
   ],
   "visual_identity": {

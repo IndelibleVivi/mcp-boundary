@@ -1,6 +1,6 @@
 {
   "name": "mcp-boundary",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Complete MCP engineering work on the active protocol, transport, capability, artifact, runtime, and host path.",
   "author": {
     "name": "Faye & Cove",
@@ -36,7 +36,7 @@
     "supportURL": "https://github.com/IndelibleVivi/mcp-boundary",
     "privacyPolicyURL": "https://github.com/IndelibleVivi/mcp-boundary/blob/main/PRIVACY.md",
     "termsOfServiceURL": "https://github.com/IndelibleVivi/mcp-boundary/blob/main/TERMS.md",
-    "brandColor": "#315BE8",
+    "brandColor": "#2E52B8",
     "composerIcon": "./assets/composer-icon.png",
     "logo": "./assets/logo.png",
     "defaultPrompt": [

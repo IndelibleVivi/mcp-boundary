@@ -1,13 +1,20 @@
 import {
   buildWireRequest,
+  callDeepLinkTool,
+  callEventsRpc,
   callSeamTool,
   callWire,
   CLIENT_PRINCIPALS,
   CLOUDFLARE_SEAM_CLAIM,
+  createAppNavigationTracker,
   createEntrypointHost,
-  createEventsFixture,
   digestOf,
+  EVENTS_ERROR_CODES,
+  EVENTS_LIST_METHOD,
+  EVENTS_POLL_METHOD,
+  EVENTS_SAMPLE_NAME,
   listFixtureTools,
+  MCP_EVENTS_EXTENSION_ID,
   MCP_REVISION_2026_07_28,
   OPENAI_UI_META_KEY,
   SkillScanImporter,
@@ -15,20 +22,20 @@ import {
   skillUriFor,
   startEdgeProxy,
   startEntrypointFixture,
+  startEventsFixture,
   startSkillsFixture,
   startWireFixture,
   UPSTREAM_CREDENTIAL,
   UpstreamMcpSurrogate,
   WIRE_ERROR_CODES,
   WIRE_TOOL_NAME,
-  type EmittedEvent,
 } from "../tests/support/index.js";
 
 /**
- * Runnable end-to-end pass over the October 2026 lab fixtures. Four fixtures bind real loopback servers and Events uses a separate local listener; each exercises a positive path and at least one
- * counterexample, and reports only what it actually observed. The run proves
- * local process behavior: not SDK, not named-host, not tunnel, not production
- * compatibility.
+ * Runnable end-to-end pass over the five December 2026 lab fixtures on loopback
+ * HTTP; each exercises a positive path and at least one counterexample, and
+ * reports only what it actually observed. The run proves local process behavior:
+ * not SDK, not named-host, not tunnel, not production compatibility.
  */
 
 interface FixtureOutcome {
@@ -244,6 +251,21 @@ async function runEntrypointFixture(): Promise<FixtureOutcome> {
       scenario: "resource-delivery",
       probeId: "fallback",
     });
+    const deepLink = await callDeepLinkTool(server.endpoint, {
+      url: "https://docs.example.com/items/42",
+    });
+    const badDeepLink = await callDeepLinkTool(server.endpoint, {
+      url: "http://localhost/items/42",
+    });
+    const tracker = createAppNavigationTracker("/items/0");
+    const firstNav = tracker.receive({
+      kind: "openai/notifications/navigate",
+      url: "/items/42",
+    });
+    const dupNav = tracker.receive({
+      kind: "host-context-changed",
+      url: "/items/42",
+    });
     assert(
       structuredOf(initial.json).format === "entrypoint-initial@1",
       "entrypoint did not return initial UI data for {}",
@@ -257,64 +279,161 @@ async function runEntrypointFixture(): Promise<FixtureOutcome> {
         structuredOf(fallback.json).probeId === "fallback",
       "no-entrypoint fallback failed",
     );
+    assert(
+      structuredOf(deepLink.json).pathname === "/items/42" &&
+        errorOf(badDeepLink.json).code === -32602,
+      "deepLink positive/rejection contract failed",
+    );
+    assert(
+      firstNav === true && dupNav === false && tracker.history.length === 2,
+      "deep-link navigation deduplication failed",
+    );
     return {
       id: "openai-entrypoint",
       claim:
-        "Opening an entrypoint is an ordinary tools/call with {} that returns useful initial data; user context follows in the same tool; a host without entrypoints falls back to an ordinary tool call.",
+        "Opening an entrypoint is an ordinary tools/call with {} returning initial data, 0.3.0 deepLink tools validate HTTP/HTTPS patterns, navigate updates deduplicate compatibility events, and hosts without entrypoints fall back to ordinary calls.",
       observations: {
         initialFormat: structuredOf(initial.json).format,
         entrypointsDeclared: (
           meta[OPENAI_UI_META_KEY] as { entrypoints?: unknown }
         )?.entrypoints,
+        deepLinkPathname: structuredOf(deepLink.json).pathname,
+        navigationDeduplicated: dupNav === false,
         fallbackUsed: true,
       },
-      notProven: ["named-host behavior", "file entrypoint contract"],
+      notProven: [
+        "named-host behavior",
+        "domain-verification well-known fetch",
+        "file entrypoint contract",
+      ],
     };
   } finally {
     await server.close();
   }
 }
 
-function runEventsFixture(): FixtureOutcome {
-  const disabled = createEventsFixture({ enabled: false });
-  const enabled = createEventsFixture({ enabled: true });
-  const received: EmittedEvent[] = [];
-  enabled.subscribe((event) => received.push(event));
-  const event: EmittedEvent = {
-    id: "event-1",
-    type: "document.updated",
-    data: { resource: "doc:42", version: 2 },
-  };
-  enabled.emit(event);
-  const offOutcome = disabled.emit(event);
-  assert(
-    offOutcome.accepted === false,
-    "events fixture emitted while disabled",
-  );
-  assert(
-    received.length === 1,
-    "events fixture did not deliver to its listener",
-  );
-  assert(
-    enabled.replay("event-1").ok === false,
-    "events fixture claimed replay support",
-  );
-  return {
-    id: "experimental-events",
-    claim:
-      "Events are a local opt-in fixture; no real consumer, signature, or replay was exercised.",
-    observations: {
-      optInRequired: true,
-      deliveredToLocalListener: received.length,
-      replay: enabled.capabilities.replay,
-      signatures: enabled.capabilities.signatures,
-    },
-    notProven: [
-      "named-host event consumer behavior",
-      "event signature verification",
-      "event replay or resumption",
-    ],
-  };
+async function runEventsFixture(): Promise<FixtureOutcome> {
+  const disabled = await startEventsFixture({ enabled: false });
+  const enabled = await startEventsFixture({ enabled: true });
+  try {
+    const disabledCall = await callEventsRpc(
+      disabled.endpoint,
+      EVENTS_LIST_METHOD,
+      {},
+    );
+    const discover = await callEventsRpc(
+      enabled.endpoint,
+      "server/discover",
+      {},
+    );
+    const listed = await callEventsRpc(enabled.endpoint, EVENTS_LIST_METHOD);
+    const subscription = {
+      name: EVENTS_SAMPLE_NAME,
+      arguments: { resource: "doc:42" },
+    };
+    const mismatched = await callWire(
+      enabled.endpoint,
+      buildWireRequest({
+        method: EVENTS_POLL_METHOD,
+        params: subscription,
+        nameHeader: "different.event",
+        id: 2,
+      }),
+    );
+    const bootstrap = await callEventsRpc(
+      enabled.endpoint,
+      EVENTS_POLL_METHOD,
+      { ...subscription, cursor: null },
+    );
+    const bootCursor = resultOf(bootstrap.json).cursor as string;
+    enabled.emit({
+      eventId: "event-1",
+      name: EVENTS_SAMPLE_NAME,
+      data: { resource: "doc:42", version: 2 },
+    });
+    const polled = await callEventsRpc(
+      enabled.endpoint,
+      EVENTS_POLL_METHOD,
+      { ...subscription, cursor: bootCursor },
+      { includeExtensionCapability: false },
+    );
+    const unknown = await callEventsRpc(enabled.endpoint, EVENTS_POLL_METHOD, {
+      name: "unknown.event",
+      arguments: { resource: "doc:42" },
+      cursor: null,
+    });
+    assert(
+      disabledCall.status === 404 &&
+        errorOf(disabledCall.json).code === EVENTS_ERROR_CODES.methodNotFound,
+      "disabled events fixture did not reject with -32601",
+    );
+    assert(
+      Boolean(
+        (
+          resultOf(discover.json).capabilities as {
+            extensions?: Record<string, unknown>;
+          }
+        )?.extensions?.[MCP_EVENTS_EXTENSION_ID],
+      ),
+      "events discover omitted io.modelcontextprotocol/events",
+    );
+    assert(
+      Array.isArray(resultOf(bootstrap.json).events) &&
+        (resultOf(bootstrap.json).events as unknown[]).length === 0,
+      "null cursor bootstrap returned unexpected events",
+    );
+    const delivered = resultOf(polled.json).events as Array<{
+      eventId: string;
+    }>;
+    const descriptors = resultOf(listed.json).events as Array<{ name: string }>;
+    const implicitToolEffects = enabled.state.executedToolEffects.length;
+    assert(
+      descriptors[0]?.name === EVENTS_SAMPLE_NAME &&
+        mismatched.status === 400 &&
+        errorOf(mismatched.json).code === WIRE_ERROR_CODES.headerMismatch &&
+        delivered.length === 1 &&
+        delivered[0]?.eventId === "event-1" &&
+        errorOf(unknown.json).code === EVENTS_ERROR_CODES.notFound &&
+        implicitToolEffects === 0,
+      "events routing/list/poll/not-found/no-effect contract failed",
+    );
+    const explicit = await callWire(
+      enabled.endpoint,
+      buildWireRequest({
+        method: "tools/call",
+        params: { name: WIRE_TOOL_NAME },
+        id: 3,
+      }),
+    );
+    assert(
+      explicit.status === 200 &&
+        enabled.state.executedToolEffects[0] === WIRE_TOOL_NAME,
+      "explicit echo did not reach the observed tool handler",
+    );
+    return {
+      id: "experimental-events",
+      claim:
+        "SEP-3415 Beta discovery and list support a local poll with optional client declaration. A mismatched name fails before delivery. Only an explicit tools/call executes the echo handler.",
+      observations: {
+        extensionId: MCP_EVENTS_EXTENSION_ID,
+        mismatchedNameCode: errorOf(mismatched.json).code,
+        pollWithoutClientExtensionStatus: polled.status,
+        deliveredOnPoll: delivered.length,
+        unknownEventCode: errorOf(unknown.json).code,
+        implicitToolEffects,
+        explicitToolEffects: enabled.state.executedToolEffects.length,
+        pushStream: enabled.capabilities.pushStream,
+        webhookDelivery: enabled.capabilities.webhookDelivery,
+      },
+      notProven: [
+        "named-host event consumer behavior",
+        "push stream (events/stream) delivery",
+        "webhook callback (events/subscribe) and whsec_ signature verification",
+      ],
+    };
+  } finally {
+    await Promise.all([disabled.close(), enabled.close()]);
+  }
 }
 
 const outcomes: FixtureOutcome[] = [
@@ -322,7 +441,7 @@ const outcomes: FixtureOutcome[] = [
   await runSkillsFixture(),
   await runCloudflareSeam(),
   await runEntrypointFixture(),
-  runEventsFixture(),
+  await runEventsFixture(),
 ];
 
 process.stdout.write(

@@ -1,43 +1,29 @@
-# Experimental Events fixture (local, opt-in)
+# Beta Events fixture (`SEP-3415`, local loopback)
 
-This directory models an experimental Events surface as a local, opt-in
-fixture. The upstream Events surface is an experimental working-group area, not
-settled core behavior. This fixture is **not** runtime integration: no
-production server, host harness, packaged candidate, or named host consumes
-these events.
+This directory models the `io.modelcontextprotocol/events` (`SEP-3415` Final, Beta maturity) `events/list` and stateless `events/poll` surface over local loopback HTTP. This fixture is **not** full runtime integration: no production server, host harness, packaged candidate, or named host consumes these events.
 
 ## What the fixture does
 
-- a server must explicitly opt in (`createEventsFixture({ enabled: true })`);
-- when enabled, it emits declared event envelopes to an in-process listener and
-  records what it delivered;
-- when disabled, it delivers nothing and reports
-  `reason: "events_extension_not_enabled"`.
+- `server/discover` advertises `capabilities.extensions["io.modelcontextprotocol/events"]` with `listChanged: false` on the enabled fixture. Clients include core `clientCapabilities` and may omit the Events key.
+- The disabled fixture returns HTTP 404 with JSON-RPC `-32601` for valid `events/*` requests. The shared wire fixture checks `MCP-Protocol-Version`, `Mcp-Method` and request metadata before dispatch. `Mcp-Name` mirrors `params.name` on polls and is absent on list requests. Missing or mismatched routing headers return HTTP 400 with `-32020`.
+- `events/list` returns `resultType: "complete"` and event descriptors with `delivery: ["poll"]`, `inputSchema`, and `payloadSchema`.
+- An absent or null cursor starts at the current position. Polls filter by name and resource. `maxEvents` limits each page. An age cutoff (`maxAgeMs`) or a cursor from an earlier process yields a gap page with `truncated: true` and a fresh cursor. Resume with that cursor immediately when `hasMore` is true.
+- Invalid subscription arguments, poll limits or malformed cursors return `-32602`. Unknown event names return `-32023` with `data.kind: "event"`.
+- Polls leave the shared echo handler’s execution log empty. An explicit `tools/call` records one invocation as a positive control.
 
 ## What is not verified
 
-- **No real consumer was exercised.** Delivery went only to a local listener
-  inside the same process. No host, gateway, or remote consumer received an
-  event.
-- **Signatures are not implemented.** No signature was produced, trusted, or
-  verified.
-- **Replay and resumption are not implemented.** `replay()` always reports
-  `replay_not_implemented`; no redelivery was exercised.
+- **No real consumer was exercised.** Only local loopback JSON-RPC polls ran in tests.
+- **Push and webhook delivery are not implemented.** `events/stream` and `events/subscribe` (plus `whsec_` signatures) remain unexercised here.
+- **Event payloads do not grant tool authorization.** Downstream actions still require explicit capability checks.
 
-These limits are declared in `EVENTS_FIXTURE_NOTES` and
-`EVENTS_FIXTURE_NOT_PROVEN` so a reader cannot mistake a green local test for
-host event delivery.
+These limits are declared in `EVENTS_FIXTURE_NOTES` and `EVENTS_FIXTURE_NOT_PROVEN` so a reader cannot mistake a green local test for named-host event delivery.
 
 ## Adjacent guidance that stays separate
 
-- Tasks remain a negotiated extension (`io.modelcontextprotocol/tasks`), not
-  core background work. The 2026-07-28 profile moves task support behind the
-  extension framework on purpose.
+- Tasks remain a separate negotiated extension (`io.modelcontextprotocol/tasks`), outside the 2026-07-28 core.
 - Code Mode is optional and not universal.
 
-## Where the extension identifier comes from
+## Specification reference
 
-The [2026-10-13 Cloudflare rollout](https://developers.cloudflare.com/changelog/post/2026-10-13-cloudflare-mcp-events/) motivates this experiment. The events extension identifier used here (`SURROGATE_EVENTS_EXTENSION_ID`)
-is declared by the fixture and labelled `SURROGATE`: it is a local label for an
-experimental surface, not a verified stable identifier. Re-check the official
-source before relying on the exact string.
+See [SEP-3415](https://modelcontextprotocol.io/seps/3415-events-extension) and the [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/main/specification/beta/events/events.mdx).

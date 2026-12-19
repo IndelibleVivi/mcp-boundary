@@ -4,7 +4,7 @@
 
 [简体中文](./current-state.md)
 
-Updated: 2026-11-06
+Updated: 2026-12-19
 
 ## Classification
 
@@ -41,6 +41,19 @@ The historical Field Guide pin records the release this Lab's selected profiles 
 - credential-free, read-only root CI workflow source with one Lab runtime-lane entry; its observed remote result is recorded below;
 - operator runbooks and a pinned, public-safe Refrain mechanism case study.
 
+## 2026-12 0.4.0 local dependency & fixture update
+
+The 2026-12-18 update for `0.4.0` upgraded `@modelcontextprotocol/sdk` to `1.32.3`, `zod` to `4.6.7`, `vite` to `7.3.8` and `vitest` to `5.1.2` on `skybridge` `1.4.0` and `@modelcontextprotocol/ext-apps` `1.7.5`. Following `npm audit fix`, the December 19 audit reported zero critical or high findings. Two moderate `minimatch` advisories affect three packages (`skybridge` → `@oclif/core` → `minimatch`).
+
+On 2026-12-19 the local lane passed `2` generated-schema checks, `7` scenario validations, `106` unit tests, the production build (resource `662556` bytes, SHA-256 `7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`), five HTTP loopback fixtures, `5/5` Chromium host tests and `test:entrypoint-view`. The SDK bridge rendered both the empty-argument opening with a user context action and a single-call `deepLink` target. Events checks covered routing, pagination, replay gaps and explicit tool execution.
+
+- current candidate source revision: `not observed`
+- current candidate file count: `not observed`
+- current bundle digest: `not observed`
+- remote CI execution: `not_verified`
+
+The prior 2026-11-06 CI [run 42099039334](https://github.com/IndelibleVivi/mcp-boundary/actions/runs/42099039334) verified commit `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827` (`43` files, bundle `sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6`, resource `552146` bytes / `13e0d52a1cf4b4239459065d508ab934a939ab199d44d943c4e5e543ec13ffb8`) and remains historical `0.3.0` evidence only.
+
 ## October 2026 local protocol fixtures
 
 On 2026-10-15, five independent, runnable local fixtures were added and wired into the new `npm run test:fixtures` (`scripts/run-lab-fixtures.ts`); `npm run check` now runs both these unit tests and the fixture runner:
@@ -55,25 +68,23 @@ On 2026-10-15, `npm run check` passed on a host with real loopback access: 84 te
 
 Unified repository [validation run 38636644934](https://github.com/IndelibleVivi/mcp-boundary/actions/runs/38636644934) passed for implementation commit `ca0a118`, including the new loopback fixtures. That historical run predates the current monorepo package/runtime repair and does not verify it.
 
-## Current packaging repair
+## Monorepo packaging and November 6 CI history
 
 The Lab now resolves two roots explicitly: the enclosing MCP Boundary Git checkout for committed revision, cleanliness, and detached worktrees; and `lab/` for npm installation, build output, runtime roots, candidates, and ignored receipts. A disposable Git monorepo regression runs the real packager from nested `lab/` and verifies the clean-worktree build plus receipt placement.
 
 The root `lab` CI job runs `npm ci`, installs bundled Playwright Chromium once, and then runs `npm run validate:runtime-lane`. That provider-neutral entry covers source/process checks, the local host matrix, standalone entrypoint view, clean package, and isolated runtime smoke in sequence.
 
-The last complete local source/process record (2026-10-15) covered `2` generated-schema checks, `7` scenario validations, and `84` unit tests. New regressions passed focused runs; the current CI total is recorded below. The old counts do not prove the new candidate/runtime.
+The October 15, 2026 local run covered `2` generated-schema checks, `7` scenario validations and `84` unit tests.
 
 On 2026-11-06, root CI [run 42099039334](https://github.com/IndelibleVivi/mcp-boundary/actions/runs/42099039334) passed the complete lane on clean source commit `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827`: `95` unit tests, `5` Chromium host tests, four HTTP fixtures plus the separate Events fixture, the SDK resource roundtrip, standalone entrypoint view, clean package and isolated runtime smoke. The UI check observed one initial call, one context call and exact resource bytes.
 
-The current candidate identities below belong to one disposable GitHub Actions Linux runner candidate, not this machine's checkout or an operator production service. Raw receipts and the candidate existed only in that runner's temporary filesystem and were not uploaded as shared artifacts.
+The prior 2026-11-06 candidate identities below belonged to one disposable GitHub Actions Linux runner candidate, not the December candidate or an operator production service:
 
-- current candidate source revision: `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827`
-- current candidate file count: `43`
-- current bundle digest: `sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6`
+- prior CI candidate source revision: `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827`
+- prior CI candidate file count: `43`
+- prior CI bundle digest: `sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6`
 - runner-local runtime receipt: `tmp/receipts/runtime.isolated-readback@1.json`
 - proof ceiling: `activated-runtime`, limited to that disposable CI process
-
-Local focused package/metadata tests passed. The full local loopback/browser lane remains unverified because the worker sandbox denied IPC/listen and escalation was rejected. The CI observation does not establish an operator production runtime, tunnel, named host or owner acceptance.
 
 ## Historical clean-candidate evidence
 
@@ -127,13 +138,13 @@ Before the standalone repository was consolidated, GitHub Actions [`Verify` run 
 
 | Boundary id                   | Status         | Current claim                                                                      |
 | ----------------------------- | -------------- | ---------------------------------------------------------------------------------- |
-| `source-checks` | `verified` | 2026-11-06 CI run 42099039334; 95 tests and type/build/schema checks; ceiling=`process` |
-| `local-protocol-fixtures` | `verified` | 2026-11-06 CI run 42099039334; Four HTTP fixtures and the separate Events fixture; ceiling=`process` |
-| `resource-roundtrip` | `verified` | 2026-11-06 CI run 42099039334; Exact SDK resource identity returned in the CI runner; ceiling=`process` |
-| `local-host-matrix` | `verified` | 2026-11-06 CI run 42099039334; Five CI Chromium host checks; ceiling=`process` |
-| `clean-runtime-candidate` | `verified` | 2026-11-06 CI run 42099039334; Exact 43-file clean CI candidate; ceiling=`artifact` |
-| `isolated-runtime-readback` | `verified` | 2026-11-06 CI run 42099039334; That exact disposable CI runtime only; ceiling=`activated-runtime` |
-| `remote-ci-execution` | `verified` | 2026-11-06 CI run 42099039334; Root workflow completed successfully; source=`a8a4dab` |
+| `source-checks`               | `verified`     | 2026-12-19 local verification · `106` tests and type/build/schema checks; ceiling=`process` |
+| `local-protocol-fixtures`     | `verified`     | 2026-12-19 local verification · Five local loopback HTTP protocol fixtures (`SEP-3415` Events + `0.3.0` deepLink); ceiling=`process` |
+| `resource-roundtrip`          | `verified`     | 2026-12-19 local verification · Exact SDK resource `662556` bytes (`7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`); ceiling=`process` |
+| `local-host-matrix`           | `verified`     | 2026-12-19 local verification · Five local Chromium host checks + entrypoint-view; ceiling=`process` |
+| `clean-runtime-candidate`     | `not_verified` | Pending clean committed tree before packaging current `0.4.0` candidate            |
+| `isolated-runtime-readback`   | `not_verified` | Pending clean-revision candidate packaging                                         |
+| `remote-ci-execution` | `not_verified` | Prior run `42099039334` covered `a8a4dab` only |
 | `operator-production-runtime` | `not_verified` | No operator service installation or production selection was attempted             |
 | `tunnel`                      | `not_verified` | External gate; no credential/profile access or preflight/activation was attempted  |
 | `named-host`                  | `not_verified` | External/account gate; no authenticated named-host exercise was attempted          |

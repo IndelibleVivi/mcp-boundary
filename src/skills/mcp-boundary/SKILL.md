@@ -56,8 +56,9 @@ Load the matching dated recipe when the task uses one of these paths. Start with
 
 - [Skills distribution](references/skills-distribution-2026-10-15.md): list/get/read, integrity, live reads versus imported snapshots, and the successful-rescan path.
 - [Cloudflare deployment](references/cloudflare-deployment-2026-10-15.md): combined versus split OAuth, business scopes, independent proxy hops, effect-safe retry, and optional Code Mode.
-- [OpenAI native entrypoints](references/openai-entrypoints-2026-10-15.md): useful empty-argument opens, user-supplied context, ordinary-call fallback, and portable packaging.
-- [Tasks and Events selection](references/async-selection-2026-10-15.md): continuation of initiated work versus experimental external notifications.
+- [OpenAI native entrypoints](references/openai-entrypoints-2026-10-15.md): global/thread `{}` opens, `deepLink` patterns and domain verification, `openai/notifications/navigate` vs mobile host-context, `0.3.0` forms/annotations/sandbox, and portable packaging.
+- [Tasks and Events selection](references/async-selection-2026-10-15.md): continuation of initiated work (`io.modelcontextprotocol/tasks` Beta) versus `SEP-3415` upstream events (`io.modelcontextprotocol/events` Beta: poll/push/webhook).
+- [Authorization extensions](references/auth-extensions-2026-12-18.md): opt-in `ext-auth` Stable flows for machine-to-machine `oauth-client-credentials` and corporate IdP `enterprise-managed-authorization` (`ID-JAG`).
 
 Record base revision, extension maturity and specification revision, host/platform, observation date, and live-read or snapshot-import behavior separately. A Final SEP does not make an extension Stable; Beta and Experimental identifiers do not promise compatibility across revisions. These recipes are self-contained; installed use does not depend on the repository Guide or Lab. Running a repository fixture proves its declared mechanism, while actual host import/activation still needs that host's observation.
 
