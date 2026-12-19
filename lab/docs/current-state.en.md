@@ -47,9 +47,11 @@ The 2026-12-18 update for `0.4.0` upgraded `@modelcontextprotocol/sdk` to `1.32.
 
 On 2026-12-19 the local lane passed `2` generated-schema checks, `7` scenario validations, `106` unit tests, the production build (resource `662556` bytes, SHA-256 `7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`), five HTTP loopback fixtures, `5/5` Chromium host tests and `test:entrypoint-view`. The SDK bridge rendered both the empty-argument opening with a user context action and a single-call `deepLink` target. Events checks covered routing, pagination, replay gaps and explicit tool execution.
 
-- current candidate source revision: `not observed`
-- current candidate file count: `not observed`
-- current bundle digest: `not observed`
+On macOS with Node `26.7.0` and bundled Chromium, `npm run validate:runtime-lane` verified the four-receipt chain on the implementation revision below. Node `22.23.1` and `24.0.0` each passed 34 focused wire, Events and entrypoint tests plus `test:entrypoint-view`.
+
+- current candidate source revision: `5b067bf963370434505be291ea27d94f2b09427b`
+- current candidate file count: `43`
+- current bundle digest: `sha256:17543d67fec162b6c0342cba4aed0e03d4ec5cc62e972c903222edc3447fda36`
 - remote CI execution: `not_verified`
 
 The prior 2026-11-06 CI [run 42099039334](https://github.com/IndelibleVivi/mcp-boundary/actions/runs/42099039334) verified commit `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827` (`43` files, bundle `sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6`, resource `552146` bytes / `13e0d52a1cf4b4239459065d508ab934a939ab199d44d943c4e5e543ec13ffb8`) and remains historical `0.3.0` evidence only.
@@ -142,8 +144,8 @@ Before the standalone repository was consolidated, GitHub Actions [`Verify` run 
 | `local-protocol-fixtures`     | `verified`     | 2026-12-19 local verification · Five local loopback HTTP protocol fixtures (`SEP-3415` Events + `0.3.0` deepLink); ceiling=`process` |
 | `resource-roundtrip`          | `verified`     | 2026-12-19 local verification · Exact SDK resource `662556` bytes (`7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`); ceiling=`process` |
 | `local-host-matrix`           | `verified`     | 2026-12-19 local verification · Five local Chromium host checks + entrypoint-view; ceiling=`process` |
-| `clean-runtime-candidate`     | `not_verified` | Pending clean committed tree before packaging current `0.4.0` candidate            |
-| `isolated-runtime-readback`   | `not_verified` | Pending clean-revision candidate packaging                                         |
+| `clean-runtime-candidate` | `verified` | 2026-12-19 local verification · 43 files built from clean revision `5b067bf` at the `artifact` boundary |
+| `isolated-runtime-readback` | `verified` | 2026-12-19 local verification · Four receipts link source, package and resource at the `activated-runtime` boundary |
 | `remote-ci-execution` | `not_verified` | Prior run `42099039334` covered `a8a4dab` only |
 | `operator-production-runtime` | `not_verified` | No operator service installation or production selection was attempted             |
 | `tunnel`                      | `not_verified` | External gate; no credential/profile access or preflight/activation was attempted  |
@@ -153,4 +155,4 @@ Before the standalone repository was consolidated, GitHub Actions [`Verify` run 
 
 ## Remaining gates
 
-The complete monorepo package/runtime lane is verified for the CI revision above. It can be reproduced locally with `npm run validate:runtime-lane` on a clean committed checkout; doing so does not activate an operator service. Operator production selection, container activation/publication, tunnel, named host, owner acceptance and GitHub/npm publication remain separate boundaries and were not exercised here.
+Run `npm run validate:runtime-lane` on a clean commit to reproduce the local checks. The `activated-runtime` evidence covers the disposable local process. Remote CI, production selection, container activation, tunnels, named hosts, owner acceptance and publication each require their own observation.

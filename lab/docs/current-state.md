@@ -47,9 +47,11 @@ Updated: 2026-12-19
 
 2026-12-19 本机通过 `2` 项 generated-schema checks、`7` 个 scenario validations、`106` 项单测、production build（resource `662556` bytes，SHA-256 `7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`）、五组 HTTP 回环、`5/5` Chromium host tests 与 `test:entrypoint-view`。SDK bridge 分别验证空参数首屏、用户提交 context 和单次 `deepLink` 目标渲染。Events 回环验证路由头、分页、回放缺口与显式工具调用。
 
-- current candidate source revision: `not observed`
-- current candidate file count: `not observed`
-- current bundle digest: `not observed`
+本次实测使用 macOS、Node `26.7.0` 与 bundled Chromium。在下列提交上运行 `npm run validate:runtime-lane`，通过四份回执核对打包与隔离回读。另在 Node `22.23.1` 和 `24.0.0` 各通过 34 项 wire、Events 与入口单测及 `test:entrypoint-view`。
+
+- current candidate source revision: `5b067bf963370434505be291ea27d94f2b09427b`
+- current candidate file count: `43`
+- current bundle digest: `sha256:17543d67fec162b6c0342cba4aed0e03d4ec5cc62e972c903222edc3447fda36`
 - remote CI execution: `not_verified`
 
 2026-11-06 的根 CI [run 42099039334](https://github.com/IndelibleVivi/mcp-boundary/actions/runs/42099039334) 曾验证当时的 `a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827`（43 files、bundle `sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6`、resource `552146` bytes / `13e0d52a1cf4b4239459065d508ab934a939ab199d44d943c4e5e543ec13ffb8`），它仅作为 `0.3.0` 历史记录保留。
@@ -142,8 +144,8 @@ Fresh run 已验证 candidate file/digest closure、candidate-owned full scenari
 | `local-protocol-fixtures` | `verified` | 2026-12-19 local verification · 五个本地回环 HTTP 协议 fixtures（`SEP-3415` Events + `0.3.0` deepLink）；ceiling=`process` |
 | `resource-roundtrip` | `verified` | 2026-12-19 local verification · Exact SDK resource `662556` bytes（`7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57`）；ceiling=`process` |
 | `local-host-matrix` | `verified` | 2026-12-19 local verification · 五项本地 Chromium host checks + entrypoint-view；ceiling=`process` |
-| `clean-runtime-candidate` | `not_verified` | 待提交且工作树干净后再为 `0.4.0` candidate 打包 |
-| `isolated-runtime-readback` | `not_verified` | 待 clean-revision candidate 打包完成后再执行 |
+| `clean-runtime-candidate` | `verified` | 2026-12-19 local verification · 从干净提交 `5b067bf` 生成 43 份文件，证据上限为 `artifact` |
+| `isolated-runtime-readback` | `verified` | 2026-12-19 local verification · 四份回执验证同一提交、包和资源，证据上限为 `activated-runtime` |
 | `remote-ci-execution` | `not_verified` | 历史 run `42099039334` 仅覆盖 `a8a4dab` |
 | `operator-production-runtime` | `not_verified` | 未尝试 operator service installation 或 production selection                       |
 | `tunnel`                      | `not_verified` | External gate；未访问 credential/profile，未运行 preflight/activation              |
@@ -153,4 +155,4 @@ Fresh run 已验证 candidate file/digest closure、candidate-owned full scenari
 
 ## Remaining gates
 
-当前 monorepo 的完整 package/runtime lane 已在上述 CI revision 验证。本机仍可在 clean committed checkout 中用 `npm run validate:runtime-lane` 重现；这不会激活 operator service。Operator production selection、container activation/publication、tunnel、named host、owner acceptance 与 GitHub/npm publication 仍是独立边界，本轮未执行。
+可从干净提交运行 `npm run validate:runtime-lane` 复现。此处的 `activated-runtime` 证据限于本机一次性进程。远端 CI、生产选择、容器激活、tunnel、具名宿主、owner 验收与发布各需独立观测。
