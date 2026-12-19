@@ -8,13 +8,18 @@ const form = document.querySelector<HTMLFormElement>("form")!;
 const output = document.querySelector<HTMLElement>("#result")!;
 
 function render(data: Record<string, unknown> | undefined) {
+  form.hidden = data?.format === "deep-link-opened@1";
   if (data?.format === "entrypoint-initial@1") {
+    output.textContent = "";
     status.textContent = "Choose a scenario to inspect a boundary.";
     scenario.replaceChildren(new Option("Select a scenario", ""));
     for (const value of data.options as string[])
       scenario.add(new Option(value, value));
   } else if (data?.format === "fieldlab-boundary-result@1") {
     status.textContent = `Ready: ${String(data.scenario)}`;
+    output.textContent = JSON.stringify(data, null, 2);
+  } else if (data?.format === "deep-link-opened@1") {
+    status.textContent = `Deep link opened: ${String(data.url)}`;
     output.textContent = JSON.stringify(data, null, 2);
   }
 }

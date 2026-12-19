@@ -19,6 +19,8 @@ Each profile records its source, assessment date, implementation consequences, m
 
 - [Cloudflare authorization and proxy paths](cloudflare-deployment-2026-10-15.md) — assessed `2026-10-15`; extension and host behavior.
 
-- [OpenAI native entrypoints](openai-entrypoints-2026-10-15.md) — assessed `2026-10-15`; extension and host behavior.
+- [OpenAI native entrypoints](openai-entrypoints-2026-10-15.md) — first assessed `2026-10-15`, reassessed `2026-12-18` (OpenAI MCP Extensions `0.3.0`); extension and host behavior.
 
-- [Tasks, Events and Code Mode selection](async-selection-2026-10-15.md) — assessed `2026-10-15`; extension and host behavior.
+- [Tasks, Events and Code Mode selection](async-selection-2026-10-15.md) — first assessed `2026-10-15`, reassessed `2026-12-18` (`SEP-3415` Events Beta); extension and host behavior.
+
+- [Authorization extensions (`ext-auth`)](auth-extensions-2026-12-18.md) — assessed `2026-12-18` (`oauth-client-credentials` and `enterprise-managed-authorization` Stable); extension and authorization behavior.

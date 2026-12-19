@@ -8,7 +8,7 @@ Field Lab 测试的目标不是追求一个总的 green badge，而是把 failur
 
 ## Local prerequisites
 
-- Node.js `>=22.23.1`
+- Node.js `^22.23.1 || ^24.0.0 || >=26.0.0`
 - exact `package-lock.json`
 - Playwright Chromium（`test:host` 与 `test:entrypoint-view` 需要）
 - package lane 需要 clean committed Git revision 与一个尚不存在的 ignored output path
@@ -142,9 +142,9 @@ Package/runtime checks 必须遵循 [package 与 loopback runbook](runbooks/pack
 npm run test:fixtures
 ```
 
-`npm run test:fixtures` 在 loopback 上运行五个相互独立的本地 fixture（`wire-2026-07-28`、`skills-over-mcp`、`cloudflare-deployment-seam`、`openai-entrypoint`、`experimental-events`），并输出一页 `mcp-app-fieldlab-local-fixtures@1` JSON 摘要。同一批 contract 由 `tests/unit/` 的 unit tests 覆盖，`npm run check` 两者都会运行。
+`npm run test:fixtures` 在 loopback HTTP 上运行五个相互独立的本地 fixture（`wire-2026-07-28`、`skills-over-mcp`、`cloudflare-deployment-seam`、`openai-entrypoint`、`experimental-events`），并输出一页 `mcp-app-fieldlab-local-fixtures@1` JSON 摘要。同一批 contract 由 `tests/unit/` 的 unit tests 覆盖，`npm run check` 两者都会运行。
 
-这条 lane 的 claim ceiling 是 `process`，且仅限这些 loopback surrogate。它们不证明：official SDK 行为、named-host 兼容、真实 OAuth library 或 Cloudflare Gateway、真实 event consumer/signature/replay、production tunneling。`experimental-events` 保持独立 opt-in；它不接入 production server、host harness 或 package。
+这条 lane 的证据上限为 `process`，仅覆盖本机回环。Events 服务端通过 `server/discover` 声明支持，客户端可省略 Events 扩展键。检查 `mismatchedNameCode` 为 `-32020`、`pollWithoutClientExtensionStatus` 为 `200`，并核对 `implicitToolEffects` 为 `0`、`explicitToolEffects` 为 `1`。运行 `npm test -- tests/unit/experimental-events.test.ts` 可复核分页、时间窗口与重启后的缺口。真实 OAuth、Cloudflare Gateway、push/webhook 消费与签名、生产 tunnel 和具名宿主需要各自的实测。
 
 如果 kernel 拒绝 loopback bind（受限制的 sandbox），这条 lane 会真实失败，而不会静默降级为另一种 transport；失败不是 passing receipt。
 
@@ -189,4 +189,4 @@ Tunnel、named-host 与 owner evidence 必须遵循 [tunnel 与 named-host runbo
 npm run test:entrypoint-view
 ```
 
-需要已安装的 Playwright Chromium；不自动下载安装浏览器。检查实际 `resources/read` 字节、SDK bridge 初始化、无重复首屏 call 和用户 context 操作。sandbox 保留 `allow-scripts`；按钮通过 bridge 调用工具，不依赖被禁止的 native form submission。真实 named host 仍未验证。
+需要已安装的 Playwright Chromium；不自动下载安装浏览器。检查实际 `resources/read` 字节、SDK bridge 初始化、普通入口单次首屏调用与 context 操作，并验证 `deepLink` 首次调用就在页面展示完整 URL。sandbox 保留 `allow-scripts`；按钮通过 bridge 调用工具，不依赖被禁止的 native form submission。真实 named host 仍未验证。

@@ -287,6 +287,29 @@ describe("MCP 2026-07-28 wire fixture (local protocol specimen)", () => {
     );
   });
 
+  it("encodes non-ASCII and sentinel-shaped names and checks encoded ASCII names", async () => {
+    const wire = await fixture();
+    for (const name of ["文档", "=?base64?literal?=", " padded "]) {
+      const request = buildWireRequest({
+        method: "prompts/get",
+        id: 15,
+        params: { name },
+      });
+      expect(request.headers[WIRE_HEADERS.name]).toBe(
+        "=?base64?" + Buffer.from(name).toString("base64") + "?=",
+      );
+      expect((await callWire(wire.endpoint, request)).status).toBe(404);
+    }
+    const encoded = buildWireRequest({
+      method: "tools/call",
+      id: 16,
+      params: { name: WIRE_TOOL_NAME },
+      nameHeader: "=?base64?bGFiX2VjaG8=?=",
+    });
+    expect((await callWire(wire.endpoint, encoded)).status).toBe(200);
+    expect(wire.state.executed).toEqual([WIRE_TOOL_NAME]);
+  });
+
   it("answers removed lifecycle methods and unknown methods with -32601", async () => {
     const wire = await fixture();
     const initialize = await callWire(
@@ -298,6 +321,7 @@ describe("MCP 2026-07-28 wire fixture (local protocol specimen)", () => {
       wire.endpoint,
       buildWireRequest({ method: "resources/subscribe", id: 61 }),
     );
+    expect(unknown.status).toBe(404);
     expect(errorOf(unknown.json).code).toBe(WIRE_ERROR_CODES.methodNotFound);
   });
 

@@ -1,4 +1,4 @@
-<p align="center"><img src="brand/exports/logo.png" width="152" alt="MCP Boundary mark"></p>
+<p align="center"><img src="brand/exports/banner.zh-CN.png" width="100%" alt="MCP Boundary — 把 MCP 工程，做到真实路径上。"></p>
 
 # MCP Boundary
 
@@ -14,9 +14,9 @@ MCP Boundary 是一项由三个相连表面组成的 MCP 工程项目：
 
 插件本身保持轻量：它不启动 server、不注册 app connector、不要求认证、不发送 analytics 或 telemetry，也不引入 runtime dependency。Guide 与 Lab 都是仓库源码：可执行的 Lab 标本是工程证据，不是分发的插件运行时。
 
-> [`v0.3.0` 已在 GitHub 正式发布](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0)。[公开插件目录](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)的 `0.3.0` 也已上线。仓库 tag 与目录 listing 仍是两个独立的 release surface。
+> 当前源码为 `0.4.0` 候选版。当前线上的 [GitHub 正式发布](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0) 与[公开插件目录](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)均为 `0.3.0`。
 
-[官网](https://indeliblevivi.github.io/mcp-boundary/) · [English](README.md) · [统一工作区设计](docs/UNIFIED-WORKSPACE.md) · [当前状态](docs/current-state.md) · [0.3.0 发布说明](docs/releases/0.3.0.md) · [0.3.0 目录发布记录](docs/submission/0.3.0.md) · [许可](LICENSING.md)
+[官网](https://indeliblevivi.github.io/mcp-boundary/) · [English](README.md) · [统一工作区设计](docs/UNIFIED-WORKSPACE.md) · [当前状态](docs/current-state.md) · [0.4.0 发布说明](docs/releases/0.4.0.md) · [0.4.0 目录提交包](docs/submission/0.4.0.md) · [0.3.0 目录发布记录](docs/submission/0.3.0.md) · [许可](LICENSING.md)
 
 ## 使用插件
 
@@ -27,7 +27,7 @@ codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.3.0
 codex plugin add mcp-boundary@mcp-boundary
 ```
 
-固定安装需要 `v0.3.0` release tag，且仍不同于外部目录中已发布的产物。仅在发布后希望持续跟踪开发时才使用 `--ref main`；`main` 上的源码可能与已发布 package 独立变化。安装后重启 Codex。
+此命令固定安装 GitHub 稳定版 `v0.3.0`。安装后重启 Codex。若要跟踪开发分支，可改用 `--ref main`。
 
 示例：
 
@@ -78,6 +78,10 @@ MCP Boundary 会要求 agent：
 6. 关闭迁移和 runtime 缺口，同时保留证据上限。
 
 它也有明确停止条件：清楚的小改动保持小，不扩张成仪式化全面审计。
+
+## 0.4.0 更新
+
+`0.4.0` 将内置 recipes 刷新至 2026 年 12 月最新上游规范（[OpenAI 原生入口](guide/profiles/openai-entrypoints-2026-10-15.zh-CN.md)同步 `OpenAI MCP Extensions 0.3.0`、[Tasks/Events 选型](guide/profiles/async-selection-2026-10-15.zh-CN.md)同步 Final `SEP-3415` Beta `io.modelcontextprotocol/events`），新增 [授权扩展（ext-auth）](guide/profiles/auth-extensions-2026-12-18.zh-CN.md)（Stable `oauth-client-credentials` 与 `enterprise-managed-authorization`），完成 `lab/` 第一档依赖安全更新（`@modelcontextprotocol/sdk 1.32.3`、`zod 4.6.7`、`vite 7.3.8`、`vitest 5.1.2` 加无 `--force` `npm audit fix`，清零 critical/high 告警，两条 `minimatch` moderate 公告涉及 3 个包），并将 `experimental-events` 与 `openai-entrypoint` 升级为对齐新契约的回环 HTTP fixtures。详见 [0.4.0 发布说明](docs/releases/0.4.0.md) 与 [0.3.0 发布说明](docs/releases/0.3.0.md)。
 
 ## 0.3.0 更新
 

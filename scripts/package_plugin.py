@@ -9,7 +9,10 @@ from pathlib import Path, PurePosixPath
 import stat
 import zipfile
 
-from build_plugin import codex_manifest
+if __package__:
+    from .build_plugin import codex_manifest
+else:
+    from build_plugin import codex_manifest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,19 +67,24 @@ def safe_archive_name(path: Path) -> str:
     return name
 
 
-def main() -> int:
-    DIST.mkdir(parents=True, exist_ok=True)
+def write_archive(destination: Path) -> int:
     files = package_files()
-    with zipfile.ZipFile(ARCHIVE, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
         for path in files:
             info = zipfile.ZipInfo(safe_archive_name(path), FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (stat.S_IFREG | 0o644) << 16
             info.create_system = 3
             bundle.writestr(info, path.read_bytes(), compresslevel=9)
+    return len(files)
+
+
+def main() -> int:
+    DIST.mkdir(parents=True, exist_ok=True)
+    count = write_archive(ARCHIVE)
     digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
     DIGEST.write_text(f"{digest}  {ARCHIVE.name}\n", encoding="utf-8")
-    print(f"Created {ARCHIVE.relative_to(ROOT)} ({len(files)} files)")
+    print(f"Created {ARCHIVE.relative_to(ROOT)} ({count} files)")
     print(f"SHA-256 {digest}")
     return 0
 

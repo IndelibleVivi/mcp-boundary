@@ -1,4 +1,4 @@
-<p align="center"><img src="brand/exports/logo.png" width="152" alt="MCP Boundary mark"></p>
+<p align="center"><img src="brand/exports/banner.png" width="100%" alt="MCP Boundary — MCP engineering. On the real path."></p>
 
 # MCP Boundary
 
@@ -14,9 +14,9 @@ The repository is intentionally a monorepo. A user installs one plugin. A mainta
 
 The plugin stays small. It starts no server, registers no app connector, requests no authentication, sends no analytics or telemetry, and adds no runtime dependency. The Guide and the Lab are repository source: the executable Lab specimen is engineering evidence, not distributed plugin runtime.
 
-> [`v0.3.0` is released on GitHub](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0). Version `0.3.0` is also live in the [public plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8). The repository tag and directory listing remain separate release surfaces.
+> This branch contains the `0.4.0` candidate. The currently live [GitHub release](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0) and [public plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8) listing both point to `0.3.0`.
 
-[Website](https://indeliblevivi.github.io/mcp-boundary/) · [中文说明](README.zh-CN.md) · [Workspace design](docs/UNIFIED-WORKSPACE.md) · [Current state](docs/current-state.md) · [0.3.0 release notes](docs/releases/0.3.0.md) · [0.3.0 directory record](docs/submission/0.3.0.md) · [Licensing](LICENSING.md)
+[Website](https://indeliblevivi.github.io/mcp-boundary/) · [中文说明](README.zh-CN.md) · [Workspace design](docs/UNIFIED-WORKSPACE.md) · [Current state](docs/current-state.md) · [0.4.0 release notes](docs/releases/0.4.0.md) · [0.4.0 submission packet](docs/submission/0.4.0.md) · [0.3.0 directory record](docs/submission/0.3.0.md) · [Licensing](LICENSING.md)
 
 ## Use the plugin
 
@@ -27,7 +27,7 @@ codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.3.0
 codex plugin add mcp-boundary@mcp-boundary
 ```
 
-The pinned install requires the `v0.3.0` release tag and remains distinct from the externally published directory artifact. Use `--ref main` only to follow development after release; source on `main` may move independently of a published package. Restart Codex after installation.
+This command pins the stable GitHub release `v0.3.0`. Restart Codex after installation. Use `--ref main` to follow development.
 
 Example tasks:
 
@@ -78,6 +78,10 @@ MCP Boundary makes the agent:
 6. close migration and runtime gaps without overstating what was observed.
 
 It also has a stop rule: small, clear MCP changes should remain small.
+
+## 0.4.0 changes
+
+`0.4.0` refreshes the bundled recipes to December 2026 specifications ([OpenAI native entrypoints](guide/profiles/openai-entrypoints-2026-10-15.md) for `OpenAI MCP Extensions 0.3.0`, [Tasks/Events selection](guide/profiles/async-selection-2026-10-15.md) for Final `SEP-3415` Beta `io.modelcontextprotocol/events`), adds [Authorization extensions (`ext-auth`)](guide/profiles/auth-extensions-2026-12-18.md) for Stable `oauth-client-credentials` and `enterprise-managed-authorization`, remediates Lab Tier-1 dependency advisories (`@modelcontextprotocol/sdk 1.32.3`, `zod 4.6.7`, `vite 7.3.8`, `vitest 5.1.2` with `npm audit fix` leaving `0` critical / `0` high / `3` packages affected by two moderate `minimatch` advisories), and upgrades the Lab `experimental-events` and `openai-entrypoint` loopback HTTP fixtures. See [0.4.0 release notes](docs/releases/0.4.0.md) and [0.3.0 release notes](docs/releases/0.3.0.md).
 
 ## 0.3.0 changes
 

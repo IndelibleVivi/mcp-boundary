@@ -133,52 +133,51 @@
     }
   ],
   "current_state": {
-    "updated_at": "2026-11-06",
-    "candidate_source_revision": "a8a4dabe3266c6b18fb1db4d8ee51e0fe8dbb827",
+    "updated_at": "2026-12-19",
+    "candidate_source_revision": "5b067bf963370434505be291ea27d94f2b09427b",
     "candidate_file_count": 43,
-    "resource_bytes": 552146,
-    "resource_sha256": "13e0d52a1cf4b4239459065d508ab934a939ab199d44d943c4e5e543ec13ffb8",
-    "bundle_digest": "sha256:284cdf4a78503c5b52aff3de90d4838c44445cdcf0b052be427d7771f78d2ad6",
+    "resource_bytes": 662556,
+    "resource_sha256": "7dbd402419eda705d670d83880f21ef47169248dcbe4b825fd881c0e075f1d57",
+    "bundle_digest": "sha256:17543d67fec162b6c0342cba4aed0e03d4ec5cc62e972c903222edc3447fda36",
     "receipt_path": "tmp/receipts/runtime.isolated-readback@1.json",
     "check_schema_count": 2,
     "check_scenario_count": 7,
-    "check_unit_tests": 95,
-    "remote_ci_execution": "verified",
+    "check_unit_tests": 106,
+    "remote_ci_execution": "not_verified",
     "boundary_statuses": [
       {
         "id": "source-checks",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "local-protocol-fixtures",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "resource-roundtrip",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "local-host-matrix",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "clean-runtime-candidate",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "isolated-runtime-readback",
         "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "evidence": "2026-12-19 local verification"
       },
       {
         "id": "remote-ci-execution",
-        "status": "verified",
-        "evidence": "2026-11-06 CI run 42099039334"
+        "status": "not_verified"
       },
       {
         "id": "operator-production-runtime",
@@ -201,8 +200,8 @@
         "status": "not_verified"
       }
     ],
-    "verification_run": "https://github.com/IndelibleVivi/mcp-boundary/actions/runs/42099039334",
-    "evidence_origin": "GitHub Actions Linux runner; exact disposable CI candidate only"
+    "verification_run": null,
+    "evidence_origin": "2026-12-19 local verification on macOS with Node 26.7.0, loopback HTTP and bundled Chromium. Four verified receipts bind the clean candidate to its isolated process."
   },
   "historical_candidate": {
     "observed_at": "2026-08-29",

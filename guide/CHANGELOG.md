@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.zh-CN.md) · English
 
+## 2.1.0 — 2026-12-18
+
+- Refreshed [OpenAI native entrypoints](profiles/openai-entrypoints-2026-10-15.md) to OpenAI MCP Extensions `0.3.0` (`0.2.2` and `0.3.0`), covering `deepLink` entrypoints, `.well-known/openai-deep-link-association.json`, `openai/notifications/navigate` vs mobile host-context updates, mobile `ui/message` resource-link parity, annotations, `localNetwork`/`loopbackNetwork` permissions, and `requestFormInput` / `OpenAIResourceFormField`.
+- Refreshed [Tasks, Events and Code Mode selection](profiles/async-selection-2026-10-15.md) for Final `SEP-3415` (`io.modelcontextprotocol/events` Beta), documenting `events/list`, `events/poll`, `events/stream`, `events/subscribe`, and JSON-RPC error codes `-32023`..`-32027`.
+- Added [Authorization extensions (`ext-auth`)](profiles/auth-extensions-2026-12-18.md) for Stable `io.modelcontextprotocol/oauth-client-credentials` and `io.modelcontextprotocol/enterprise-managed-authorization` (`ID-JAG`), preserving per-tool/per-resource authorization boundaries.
+
 ## Unreleased
 
 - Added a comprehensive bilingual architecture atlas with a renderer-neutral 26-node / 42-edge model, three semantic views in native portrait and landscape layout pairs, editable Excalidraw sources, publication SVGs, and a reproducible render pipeline.

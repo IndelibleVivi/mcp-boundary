@@ -55,6 +55,33 @@ async (page) => {
   assert(languageHref.includes('task=migrate') && languageHref.includes('stage=after'), 'language query preservation');
   record('deep links and language handoff', '?task and ?stage initialize the UI and survive the language switch.');
 
+  for (const route of ['zh/index.html', 'index.html']) {
+    await page.goto(`${root}${route}?stage=retired&task=inspect`);
+    await page.locator('#trace-cycle').click();
+    await page.waitForSelector('#node-grid[data-state="after"]', { timeout: 6500 });
+    assert(page.url().includes('stage=after'), `${route}: running cycle URL`);
+    await page.locator('#trace-cycle').click();
+    assert(await page.locator('#trace-cycle').getAttribute('aria-pressed') === 'false', 'cycle stopped');
+    await page.locator('.language').click();
+    assert(await page.locator('#node-grid').getAttribute('data-state') === 'after', 'cycle handoff');
+    assert(await page.locator('#task-inspect').getAttribute('aria-selected') === 'true', 'cycle preserved task');
+  }
+  record('cycle and language handoff', 'Both directions preserve the displayed stage and selected task.');
+  await page.goto(`${root}index.html`);
+  const conduit = page.locator('.conduit-guide');
+  const animationName = () => conduit.evaluate(element => getComputedStyle(element).animationName);
+  assert(await animationName() === 'none', 'conduit idle on load');
+  await page.locator('.canon-sheet').focus();
+  assert(await animationName() === 'conduitUp', 'conduit responds to focus');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForSelector('#trace-replay:disabled');
+  assert(await animationName() === 'none', 'conduit honors reduced motion');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForSelector('#trace-replay:enabled');
+  await page.locator('#trace-replay').click();
+  assert(await page.locator('#node-grid.is-pulsing').count() === 1, 'pulse enabled');
+  record('motion controls', 'Conduits respond to interaction and Pulse follows live motion preferences.');
+
   for (const id of ['build', 'repair', 'migrate', 'inspect', 'verify']) {
     await page.locator(`[data-workflow="${id}"]`).click();
     assert(await page.locator(`#panel-${id}`).isVisible(), `workflow ${id}`);
@@ -102,6 +129,15 @@ async (page) => {
   record('clipboard success and denial', 'The selected prompt copies exactly; denial exposes the same text and restores focus.');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  for (const width of [440, 441, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const orientation = width <= 440 ? 'vertical' : 'horizontal';
+    await page.waitForSelector(`.workflow-tabs[aria-orientation="${orientation}"]`);
+  }
+  await page.locator('#task-build').focus();
+  await page.keyboard.press('ArrowDown');
+  assert(await page.locator('#task-repair').getAttribute('aria-selected') === 'true', 'vertical tab navigation');
+  record('responsive tab orientation');
   await page.locator('#menu-button').click();
   assert(await page.locator('#primary-nav').isVisible(), 'mobile menu opens');
   await page.keyboard.press('Escape');
@@ -127,6 +163,19 @@ async (page) => {
   assert(await page.locator('[data-resource]:visible').count() === 10, 'library reset');
   record('library search and filters', 'Query deep links, bilingual search, empty state, reset, and language handoff work.');
 
+  for (const route of ['library.html', 'zh/library.html']) {
+    await page.goto(root + route);
+    assert(await page.locator('[data-resource]').count() === 10, 'resource count');
+    assert(await page.locator('[aria-labelledby="related-projects"] a:not([data-resource]) .out').count() === 2, 'adjacent tools');
+    const links = await page.locator('[data-resource][data-surface="lab"]').evaluateAll(items => items.map(item => item.href));
+    assert(links.length === 5 && links.every(url => url.endsWith('.md') && url.endsWith('.en.md') === !route.startsWith('zh/')), 'Lab link language');
+    for (const [query, count] of [['SEP-3415', 3], ['ext-auth', 2], ['deepLink', 1], ['0.4.0', 3]]) {
+      await page.locator('#library-search').fill(query);
+      assert(await page.locator('[data-resource]:visible').count() === count, `${route} ${query}`);
+    }
+  }
+  record('bilingual library links and December queries');
+
   const browser = page.context().browser();
   const noJavaScriptContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const noJavaScriptPage = await noJavaScriptContext.newPage();
@@ -142,6 +191,7 @@ async (page) => {
   const reducedContext = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   const reducedPage = await reducedContext.newPage();
   await reducedPage.goto(`${root}index.html`);
+  assert(await reducedPage.locator('#trace-replay').isDisabled(), 'reduced motion disables pulse');
   assert(await reducedPage.locator('html').evaluate(element => getComputedStyle(element).scrollBehavior) === 'auto', 'reduced motion scroll');
   assert(await reducedPage.locator('.cta').first().evaluate(element => getComputedStyle(element).transitionDuration) === '0s', 'reduced motion transition');
   await reducedContext.close();

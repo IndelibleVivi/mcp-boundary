@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Refresh extension and host recipes as assessed on `2026-12-18`: update OpenAI native entrypoints to `OpenAI MCP Extensions 0.3.0` (`0.2.2` and `0.3.0`, adding `deepLink` URL patterns, domain verification, `openai/notifications/navigate` vs mobile host-context updates, mobile `ui/message` resource-link parity, annotations, `localNetwork`/`loopbackNetwork` permissions, resource pickers, and `requestFormInput`), and update Tasks/Events selection to Final `SEP-3415` (`io.modelcontextprotocol/events` Beta with `events/list`, `events/poll`, `events/stream`, `events/subscribe`, and `-32023`..`-32027`).
+- Add the new official Authorization Extensions (`ext-auth`) recipe covering Stable `io.modelcontextprotocol/oauth-client-credentials` and `io.modelcontextprotocol/enterprise-managed-authorization` (`ID-JAG` token exchange), preserving per-tool/per-resource authorization ownership.
+- Upgrade the Lab to `@modelcontextprotocol/sdk` `1.32.3`, `zod` `4.6.7`, `vite` `7.3.8` and `vitest` `5.1.2`. After `npm audit fix`, two moderate `minimatch` advisories affect three packages. The audit reports zero critical or high findings.
+- Validate Events routing, pagination, replay gaps and explicit tool execution on loopback. Exercise the `deepLink` opening through the local SDK bridge and check canonical hostnames and ports.
+- Prepare the deterministic 35-file `0.4.0` pure-skill ZIP (`dist/mcp-boundary-0.4.0.zip`) locally while keeping the GitHub tag (`v0.3.0`) and public plugin directory listing (`0.3.0`) accurately separated until review and publication.
+- Unify the Glazed Porcelain & Warm Field Note visual system across skill/plugin icons (`icon-400.png`, `composer-icon.png`, `logo.png`, `mark.svg`), `v0.4.0` social card, bilingual repository banners (`brand/exports/banner*.png`), all four `site/` routes, and `mcp-boundary-demo.html`.
+- Preserve the plugin boundary: no MCP server, app connector, authentication flow, analytics, telemetry, or distributed runtime dependency.
+
 ## 0.3.0
 
 - Add self-contained Skills distribution, Cloudflare authorization/proxy, OpenAI entrypoint, and Tasks/Events recipes while keeping one pure distributed skill.

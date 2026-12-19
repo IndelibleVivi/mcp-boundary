@@ -2,6 +2,12 @@
 
 简体中文 · [English](CHANGELOG.md)
 
+## 2.1.0 — 2026-12-18
+
+- 将 [OpenAI 原生入口](profiles/openai-entrypoints-2026-10-15.zh-CN.md) 刷新至 OpenAI MCP Extensions `0.3.0`（含 `0.2.2` 与 `0.3.0`），补充 `deepLink` 入口、`.well-known/openai-deep-link-association.json`、`openai/notifications/navigate` 与移动端 host-context 更新的区分、移动端 `ui/message` resource-link 支持、annotations、`localNetwork`/`loopbackNetwork` 权限与 `requestFormInput` / `OpenAIResourceFormField`。
+- 依据 Final `SEP-3415`（`io.modelcontextprotocol/events` Beta）刷新 [Tasks、Events 与 Code Mode 选型](profiles/async-selection-2026-10-15.zh-CN.md)，记录 `events/list`、`events/poll`、`events/stream`、`events/subscribe` 与通用 JSON-RPC 错误码 `-32023`..`-32027`。
+- 新增 [授权扩展（ext-auth）](profiles/auth-extensions-2026-12-18.zh-CN.md)，覆盖 Stable `io.modelcontextprotocol/oauth-client-credentials` 与 `io.modelcontextprotocol/enterprise-managed-authorization`（`ID-JAG`），并保留逐工具／逐资源权限校验边界。
+
 ## Unreleased
 
 - 加入完整 bilingual architecture atlas：renderer-neutral 26-node / 42-edge model、三组 semantic views 的 native portrait / landscape layout pairs、editable Excalidraw sources、publication SVGs 与可重复执行的 render pipeline。
