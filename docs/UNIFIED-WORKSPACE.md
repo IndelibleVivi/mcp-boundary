@@ -49,7 +49,7 @@ The initial unified import copied complete trees from two pinned commits, includ
 
 `guide/` and `lab/` are ordinary maintained subtrees of this repository. There is no re-import, updater, or synchronization script: a later upstream change would arrive as an ordinary reviewed pull request with its own provenance note, not as a destructive re-copy this repository can run over local work. The former repositories are archived read-only historical sources whose migration front doors and homepage links direct continued development to this repository.
 
-`guide/skill/mcp-server-engineering/` is frozen historical release and evaluation material for this candidate. It is not active, not distributed, and not a maintenance target; the active distributed skill is `src/skills/mcp-boundary/`.
+The Guide retains `guide/skill/mcp-server-engineering/` for historical release and evaluation evidence. The plugin ships `src/skills/mcp-boundary/`.
 
 ## Release sequence
 
@@ -61,8 +61,8 @@ The initial unified import copied complete trees from two pinned commits, includ
 6. Update former repositories to point here after links and release history are preserved. Completed on 2026-09-25 in Guide commit `c913c16` and Lab commit `e031c3f`.
 7. Archive the former repositories only through a separate deliberate owner action. Completed on 2026-09-25 with final `main` heads Guide `c913c16` and Lab `315eac0`.
 
-The external plugin listing remains on the stable release until step 5.
+GitHub releases and directory updates have independent publication steps. The directory serves the previous package until the publisher releases an approved update.
 
-The current source candidate keeps the same three-surface architecture. Portable root `plugin.json` and a Codex compatibility manifest are generated from one author source; current extension/host recipes are registered separately from frozen historical profile mirrors. Lab fixtures remain repository-only evidence. See [current state](current-state.md) for candidate versus published status.
+The portable root `plugin.json` and Codex compatibility manifest come from one author source. The Guide registers current extension and host recipes separately from frozen historical profile mirrors. Lab fixtures stay in the repository. See [current state](current-state.md) for release, website and directory versions.
 
 The November maintenance restores the Lab subtree package path and its browser/package/runtime checks under root CI. The case registry now supplies all nine local evaluation fixtures; model execution remains a separate observation. Extension maturity and living host revisions are recorded separately from the frozen core-profile evidence.

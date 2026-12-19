@@ -69,10 +69,9 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("dist/mcp-boundary-0.4.0.zip", text)
         self.assertIn("Target state", text)
         self.assertIn("Actual state", text)
-        self.assertIn("observed public directory version", text)
-        self.assertIn("`0.3.0`", text)
-        self.assertIn("review readiness", text)
-        self.assertIn("not an approval", text)
+        self.assertIn("`0.4.0` draft", text)
+        self.assertIn("public directory lists `0.3.0`", text)
+        self.assertIn("35 files", text)
         self.assertIn("no new listing", text)
         self.assertIn("current `/plugins/build/mcp-server`", text)
         self.assertIn("2026-10-15", text)
@@ -94,17 +93,18 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("not installed activation", notes)
         self.assertIn("October snapshot only", notes)
 
-    def test_candidate_records_match_fresh_archive(self) -> None:
+    def test_release_records_match_fresh_archive(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / package_plugin.ARCHIVE.name
             self.assertEqual(package_plugin.write_archive(archive), 35)
             digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         state = (ROOT / "docs/current-state.md").read_text(encoding="utf-8")
-        candidate_row = next(line for line in state.splitlines() if line.startswith("| Candidate package |"))
-        for record in (candidate_row, RELEASE_SUBMISSION.read_text(), RELEASE_NOTES.read_text()):
+        package_row = next(line for line in state.splitlines() if line.startswith("| Release package |"))
+        for record in (package_row, RELEASE_SUBMISSION.read_text(), RELEASE_NOTES.read_text()):
             self.assertEqual(re.findall(r"SHA-256(?: is|:)? `([0-9a-f]{64})`", record), [digest])
 
-    def test_install_commands_use_published_tag_during_candidate_review(self) -> None:
+    def test_install_commands_use_published_tag(self) -> None:
+        tag = "v" + VERSION.read_text(encoding="utf-8").strip()
         install_pages = (
             SITE,
             ROOT / "site/zh/index.html",
@@ -115,17 +115,20 @@ class ReleaseSubmissionTests(unittest.TestCase):
         for path in install_pages:
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path):
-                self.assertIn("0.4.0", text)
                 refs = re.findall(r"marketplace add IndelibleVivi/mcp-boundary --ref (\S+)", text)
-                self.assertEqual(refs, ["v0.3.0"])
-                self.assertIn("releases/tag/v0.3.0", text)
-                self.assertNotIn("releases/tag/v0.4.0", text)
+                self.assertEqual(refs, [tag])
+                self.assertIn("codex plugin add mcp-boundary@mcp-boundary", text)
+                self.assertIn(f"releases/tag/{tag}", text)
+                self.assertNotIn("releases/tag/v0.3.0", text)
 
     def test_public_site_describes_current_source_without_directory_overclaim(self) -> None:
         text = SITE.read_text(encoding="utf-8")
         library = LIBRARY.read_text(encoding="utf-8")
-        self.assertIn("0.4.0 candidate", text)
-        self.assertIn("The public directory listing is version 0.3.0", text)
+        zh = (ROOT / "site/zh/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("0.4.0 candidate", text)
+        self.assertNotIn("0.4.0 候选", zh)
+        self.assertIn("The public directory lists 0.3.0", text)
+        self.assertIn("公开目录当前为 0.3.0", zh)
         self.assertIn("./library.html#guide", text)
         self.assertIn("./library.html#lab", text)
         self.assertIn("/mcp-boundary/blob/main/guide/", library)

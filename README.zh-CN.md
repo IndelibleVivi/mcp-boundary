@@ -14,7 +14,7 @@ MCP Boundary 是一项由三个相连表面组成的 MCP 工程项目：
 
 插件本身保持轻量：它不启动 server、不注册 app connector、不要求认证、不发送 analytics 或 telemetry，也不引入 runtime dependency。Guide 与 Lab 都是仓库源码：可执行的 Lab 标本是工程证据，不是分发的插件运行时。
 
-> 当前源码为 `0.4.0` 候选版。当前线上的 [GitHub 正式发布](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0) 与[公开插件目录](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)均为 `0.3.0`。
+> 使用下方命令从 [GitHub 安装 MCP Boundary 0.4.0](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0)。[公开插件目录](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)当前提供 `0.3.0`。
 
 [官网](https://indeliblevivi.github.io/mcp-boundary/) · [English](README.md) · [统一工作区设计](docs/UNIFIED-WORKSPACE.md) · [当前状态](docs/current-state.md) · [0.4.0 发布说明](docs/releases/0.4.0.md) · [0.4.0 目录提交包](docs/submission/0.4.0.md) · [0.3.0 目录发布记录](docs/submission/0.3.0.md) · [许可](LICENSING.md)
 
@@ -23,11 +23,11 @@ MCP Boundary 是一项由三个相连表面组成的 MCP 工程项目：
 在支持 Agent Plugin marketplace 的当前 Codex CLI 中：
 
 ```bash
-codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.3.0
+codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.4.0
 codex plugin add mcp-boundary@mcp-boundary
 ```
 
-此命令固定安装 GitHub 稳定版 `v0.3.0`。安装后重启 Codex。若要跟踪开发分支，可改用 `--ref main`。
+此命令固定安装 GitHub 稳定版 `v0.4.0`。安装后重启 Codex。若要跟踪开发分支，可改用 `--ref main`。
 
 示例：
 
@@ -87,7 +87,7 @@ MCP Boundary 会要求 agent：
 
 `0.3.0` 新增 [Skills 分发](guide/profiles/skills-distribution-2026-10-15.zh-CN.md)、[Cloudflare 授权／代理](guide/profiles/cloudflare-deployment-2026-10-15.zh-CN.md)、[OpenAI 原生入口](guide/profiles/openai-entrypoints-2026-10-15.zh-CN.md)和 [Tasks/Events 选型](guide/profiles/async-selection-2026-10-15.zh-CN.md)。active skill 自带可独立使用的 recipes。现有七月核心 profile 保留；本轮补扩展与宿主行为。
 
-插件包采用根目录 portable `plugin.json`，内含 OpenAI 展示信息，同时生成 Codex 兼容清单；两者只维护 `src/plugin/plugin.json` 这一份作者源。拆包及 loader-contract 检查与真实安装、目录发布分别记录。公开目录显示 `0.3.0`；页面上的版本与 metadata 不会暴露上传 ZIP 的 digest。
+插件包采用根目录 portable `plugin.json`，内含 OpenAI 展示信息，同时生成 Codex 兼容清单；两者只维护 `src/plugin/plugin.json` 这一份作者源。拆包及 loader-contract 检查与真实安装、目录发布分别记录。发布时的页面信息见 [0.3.0 目录发布记录](docs/submission/0.3.0.md)。
 
 十一月更新区分 extension 成熟度与 SEP 状态：Skills 和 Tasks 为 Beta，Events 为 Experimental；Skills 规范使用当前 Beta 入口，OpenAI recipe 同步 10 月 21 日的 host guidance。Lab 的合仓打包路径与根 CI 见 [Lab 测试说明](lab/docs/TESTING.md)。
 

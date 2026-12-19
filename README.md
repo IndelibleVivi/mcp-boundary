@@ -14,7 +14,7 @@ The repository is intentionally a monorepo. A user installs one plugin. A mainta
 
 The plugin stays small. It starts no server, registers no app connector, requests no authentication, sends no analytics or telemetry, and adds no runtime dependency. The Guide and the Lab are repository source: the executable Lab specimen is engineering evidence, not distributed plugin runtime.
 
-> This branch contains the `0.4.0` candidate. The currently live [GitHub release](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.3.0) and [public plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8) listing both point to `0.3.0`.
+> Install [MCP Boundary 0.4.0 from GitHub](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0) using the commands below. The [public plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8) currently lists `0.3.0`.
 
 [Website](https://indeliblevivi.github.io/mcp-boundary/) · [中文说明](README.zh-CN.md) · [Workspace design](docs/UNIFIED-WORKSPACE.md) · [Current state](docs/current-state.md) · [0.4.0 release notes](docs/releases/0.4.0.md) · [0.4.0 submission packet](docs/submission/0.4.0.md) · [0.3.0 directory record](docs/submission/0.3.0.md) · [Licensing](LICENSING.md)
 
@@ -23,11 +23,11 @@ The plugin stays small. It starts no server, registers no app connector, request
 With a current Codex CLI that supports Agent Plugin marketplaces:
 
 ```bash
-codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.3.0
+codex plugin marketplace add IndelibleVivi/mcp-boundary --ref v0.4.0
 codex plugin add mcp-boundary@mcp-boundary
 ```
 
-This command pins the stable GitHub release `v0.3.0`. Restart Codex after installation. Use `--ref main` to follow development.
+This command pins the stable GitHub release `v0.4.0`. Restart Codex after installation. Use `--ref main` to follow development.
 
 Example tasks:
 
@@ -87,7 +87,7 @@ It also has a stop rule: small, clear MCP changes should remain small.
 
 `0.3.0` adds [Skills distribution](guide/profiles/skills-distribution-2026-10-15.md), [Cloudflare authorization/proxy paths](guide/profiles/cloudflare-deployment-2026-10-15.md), [OpenAI native entrypoints](guide/profiles/openai-entrypoints-2026-10-15.md), and [Tasks/Events selection](guide/profiles/async-selection-2026-10-15.md). The active skill bundles self-contained recipes. The existing July core profiles remain the protocol baseline; these additions address extension and host behavior.
 
-Packaging uses root portable `plugin.json` with inline OpenAI presentation, plus a generated Codex compatibility manifest. Both come from `src/plugin/plugin.json`. Archive/loader-contract checks are separate from actual host installation and directory publication. The public listing shows `0.3.0`; its displayed version and metadata do not expose the uploaded ZIP digest.
+Packaging uses root portable `plugin.json` with inline OpenAI presentation, plus a generated Codex compatibility manifest. Both come from `src/plugin/plugin.json`. Archive/loader-contract checks are separate from actual host installation and directory publication. The [0.3.0 directory record](docs/submission/0.3.0.md) documents the metadata observed at publication.
 
 The November refresh separates extension maturity from SEP status: Skills and Tasks are Beta, while Events remains Experimental. Skills references use the current Beta specification; the OpenAI recipe follows the October 21 host guidance. See [Lab testing](lab/docs/TESTING.en.md) for the consolidated package path and root CI.
 
