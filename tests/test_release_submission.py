@@ -74,7 +74,7 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("Actual state", text)
         self.assertIn("**Approved**", text)
         self.assertIn("[0.4.1](0.4.1.md)", text)
-        self.assertIn("public directory lists `0.3.0`", text)
+        self.assertIn("replaced `0.3.0`", text)
         self.assertIn("35 files", text)
         self.assertIn("no new listing", text)
         self.assertIn("current `/plugins/build/mcp-server`", text)
@@ -90,8 +90,9 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("**Version:** `0.4.1`", text)
         self.assertIn("**Submission type:** **Skills only**", text)
         self.assertIn("**Developer name:** Yifei Fang", text)
-        self.assertIn("`0.4.1` as **Draft**", text)
-        self.assertIn("`0.3.0` live, `0.4.0` approved, `0.4.1` draft", state)
+        self.assertIn("**Published**", text)
+        self.assertIn("| External plugin directory | `0.4.1` published by Yifei Fang |", state)
+        self.assertNotIn("`0.4.1` draft", state)
         self.assertIn(f"dist/{package_plugin.ARCHIVE.name}", text)
 
     def test_release_notes_preserve_evaluation_boundaries(self) -> None:
@@ -125,8 +126,9 @@ class ReleaseSubmissionTests(unittest.TestCase):
         for record in (package_row, DIRECTORY_SUBMISSION.read_text()):
             self.assertEqual(re.findall(r"SHA-256(?: is|:)? `([0-9a-f]{64})`", record), [digest])
 
-    def test_install_commands_use_published_tag(self) -> None:
+    def test_install_pages_pair_live_directory_with_published_github_tag(self) -> None:
         tag = "v" + RELEASE_NOTES.stem
+        listing = "https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8"
         install_pages = (
             SITE,
             ROOT / "site/zh/index.html",
@@ -137,6 +139,14 @@ class ReleaseSubmissionTests(unittest.TestCase):
         for path in install_pages:
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path):
+                if path.suffix == ".md":
+                    notice, = (line for line in text.splitlines() if listing in line)
+                else:
+                    self.assertIn(f'href="{listing}"', text)
+                    notice, = re.findall(r'<p class="install-note">([^<]+)</p>', text)
+                self.assertIn(DIRECTORY_SUBMISSION.stem, notice)
+                self.assertIn("Yifei Fang", notice)
+                self.assertNotIn("0.3.0", notice)
                 refs = re.findall(r"marketplace add IndelibleVivi/mcp-boundary --ref (\S+)", text)
                 self.assertEqual(refs, [tag])
                 self.assertIn("codex plugin add mcp-boundary@mcp-boundary", text)
@@ -149,8 +159,6 @@ class ReleaseSubmissionTests(unittest.TestCase):
         zh = (ROOT / "site/zh/index.html").read_text(encoding="utf-8")
         self.assertNotIn("0.4.0 candidate", text)
         self.assertNotIn("0.4.0 候选", zh)
-        self.assertIn("The public directory lists 0.3.0", text)
-        self.assertIn("公开目录当前为 0.3.0", zh)
         self.assertIn("./library.html#guide", text)
         self.assertIn("./library.html#lab", text)
         self.assertIn("/mcp-boundary/blob/main/guide/", library)

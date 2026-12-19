@@ -14,9 +14,9 @@ The repository is intentionally a monorepo. A user installs one plugin. A mainta
 
 The plugin stays small. It starts no server, registers no app connector, requests no authentication, sends no analytics or telemetry, and adds no runtime dependency. The Guide and the Lab are repository source: the executable Lab specimen is engineering evidence, not distributed plugin runtime.
 
-> Install [MCP Boundary 0.4.0 from GitHub](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0) using the commands below. The [public plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8) currently lists `0.3.0`.
+> Yifei Fang published [MCP Boundary 0.4.1 in the ChatGPT plugin directory](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8). The commands below install the same skill from [GitHub v0.4.0](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0).
 
-[Website](https://indeliblevivi.github.io/mcp-boundary/) · [中文说明](README.zh-CN.md) · [Workspace design](docs/UNIFIED-WORKSPACE.md) · [Current state](docs/current-state.md) · [0.4.0 release notes](docs/releases/0.4.0.md) · [0.4.0 submission packet](docs/submission/0.4.0.md) · [0.3.0 directory record](docs/submission/0.3.0.md) · [Licensing](LICENSING.md)
+[Website](https://indeliblevivi.github.io/mcp-boundary/) · [中文说明](README.zh-CN.md) · [Workspace design](docs/UNIFIED-WORKSPACE.md) · [Current state](docs/current-state.md) · [0.4.1 directory record](docs/submission/0.4.1.md) · [0.4.0 release notes](docs/releases/0.4.0.md) · [Licensing](LICENSING.md)
 
 ## Use the plugin
 
@@ -28,8 +28,6 @@ codex plugin add mcp-boundary@mcp-boundary
 ```
 
 This command pins the stable GitHub release `v0.4.0`. Restart Codex after installation. Use `--ref main` to follow development.
-
-The [0.4.1 directory package](docs/submission/0.4.1.md) credits Yifei Fang as plugin author and developer. It bundles the same skill as `v0.4.0`.
 
 Example tasks:
 

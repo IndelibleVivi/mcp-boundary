@@ -14,9 +14,9 @@ MCP Boundary 是一项由三个相连表面组成的 MCP 工程项目：
 
 插件本身保持轻量：它不启动 server、不注册 app connector、不要求认证、不发送 analytics 或 telemetry，也不引入 runtime dependency。Guide 与 Lab 都是仓库源码：可执行的 Lab 标本是工程证据，不是分发的插件运行时。
 
-> 使用下方命令从 [GitHub 安装 MCP Boundary 0.4.0](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0)。[公开插件目录](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)当前提供 `0.3.0`。
+> Yifei Fang 已在 [ChatGPT 插件目录发布 MCP Boundary 0.4.1](https://chatgpt.com/plugins/plugins_6aa72e81844081918770991deb1dbfc8)。下方命令从 [GitHub v0.4.0](https://github.com/IndelibleVivi/mcp-boundary/releases/tag/v0.4.0) 安装相同的技能。
 
-[官网](https://indeliblevivi.github.io/mcp-boundary/) · [English](README.md) · [统一工作区设计](docs/UNIFIED-WORKSPACE.md) · [当前状态](docs/current-state.md) · [0.4.0 发布说明](docs/releases/0.4.0.md) · [0.4.0 目录提交包](docs/submission/0.4.0.md) · [0.3.0 目录发布记录](docs/submission/0.3.0.md) · [许可](LICENSING.md)
+[官网](https://indeliblevivi.github.io/mcp-boundary/) · [English](README.md) · [统一工作区设计](docs/UNIFIED-WORKSPACE.md) · [当前状态](docs/current-state.md) · [0.4.1 目录发布记录](docs/submission/0.4.1.md) · [0.4.0 发布说明](docs/releases/0.4.0.md) · [许可](LICENSING.md)
 
 ## 使用插件
 
@@ -28,8 +28,6 @@ codex plugin add mcp-boundary@mcp-boundary
 ```
 
 此命令固定安装 GitHub 稳定版 `v0.4.0`。安装后重启 Codex。若要跟踪开发分支，可改用 `--ref main`。
-
-[0.4.1 目录提交包](docs/submission/0.4.1.md) 将插件作者和开发者署名修正为 Yifei Fang。内置 skill 与 `v0.4.0` 一致。
 
 示例：
 

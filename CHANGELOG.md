@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.4.1 (directory candidate)
+## 0.4.1 (ChatGPT plugin directory)
 
-- Set the plugin author and directory developer to Yifei Fang in the portable and Codex manifests. The bundled skill and its references match `0.4.0` byte for byte.
+- Publish [0.4.1](docs/submission/0.4.1.md) on the existing ChatGPT listing with Yifei Fang as plugin author and developer. The bundled skill and its references match GitHub `v0.4.0` byte for byte.
 
 ## 0.4.0
 
