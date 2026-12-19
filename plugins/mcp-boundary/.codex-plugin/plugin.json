@@ -1,9 +1,9 @@
 {
   "name": "mcp-boundary",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Complete MCP engineering work on the active protocol, transport, capability, artifact, runtime, and host path.",
   "author": {
-    "name": "Faye & Cove",
+    "name": "Yifei Fang",
     "url": "https://github.com/IndelibleVivi/mcp-boundary"
   },
   "homepage": "https://indeliblevivi.github.io/mcp-boundary/",
@@ -23,7 +23,7 @@
     "displayName": "MCP Boundary",
     "shortDescription": "MCP work on the live path",
     "longDescription": "A pure-skill engineering plugin that traces active callers and entrypoints, implements or migrates the real MCP path, reconciles source with package and activated runtime, and keeps host claims inside qualifying observations.",
-    "developerName": "Faye & Cove",
+    "developerName": "Yifei Fang",
     "category": "Developer Tools",
     "capabilities": [
       "Build and repair MCP implementations",

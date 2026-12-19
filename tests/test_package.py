@@ -52,6 +52,13 @@ class DistributablePackageTests(unittest.TestCase):
         self.assertNotIn("interface", portable)
         self.assertEqual(portable["extensions"]["com.openai"]["interface"], self.codex_manifest["interface"])
 
+    def test_plugin_author_and_directory_developer_match_publisher(self) -> None:
+        portable = json.loads(ROOT_MANIFEST.read_text())
+        self.assertEqual(portable["author"]["name"], "Yifei Fang")
+        self.assertEqual(portable["extensions"]["com.openai"]["interface"]["developerName"], "Yifei Fang")
+        self.assertEqual(self.codex_manifest["author"]["name"], "Yifei Fang")
+        self.assertEqual(self.codex_manifest["interface"]["developerName"], "Yifei Fang")
+
     def test_codex_interface_assets_resolve(self) -> None:
         for field in ("composerIcon", "logo"):
             self.assertTrue(

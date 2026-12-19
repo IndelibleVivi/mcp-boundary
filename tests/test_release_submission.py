@@ -22,6 +22,8 @@ SUBMISSION = ROOT / "docs/submission/0.2.0.md"
 PREVIOUS_SUBMISSION = ROOT / "docs/submission/0.3.0.md"
 RELEASE_SUBMISSION = ROOT / "docs/submission/0.4.0.md"
 RELEASE_NOTES = ROOT / "docs/releases/0.4.0.md"
+DIRECTORY_SUBMISSION = ROOT / "docs/submission/0.4.1.md"
+RELEASE_SHA256 = "984ffbfc40e48c0fefe354415393f73d4a2676bea98ad0b154a35a600843c534"
 SITE = ROOT / "site/index.html"
 LIBRARY = ROOT / "site/library.html"
 CHANGELOG = ROOT / "CHANGELOG.md"
@@ -30,7 +32,7 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 class ReleaseSubmissionTests(unittest.TestCase):
     def test_release_version_is_consistent(self) -> None:
         version = VERSION.read_text(encoding="utf-8").strip()
-        self.assertEqual(version, "0.4.0")
+        self.assertEqual(version, DIRECTORY_SUBMISSION.stem)
         source = json.loads(SOURCE_MANIFEST.read_text(encoding="utf-8"))
         package = json.loads(PACKAGE_MANIFEST.read_text(encoding="utf-8"))
         provenance = json.loads(SOURCE_PROVENANCE.read_text(encoding="utf-8"))
@@ -41,6 +43,7 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertEqual(lock["workspace_version"], version)
         self.assertEqual(PACKAGE_PROVENANCE.read_bytes(), SOURCE_PROVENANCE.read_bytes())
         changelog = CHANGELOG.read_text(encoding="utf-8")
+        self.assertIn(f"## {version}", changelog)
         self.assertIn("## 0.4.0", changelog)
         self.assertIn("## 0.3.0", changelog)
         self.assertIn("## 0.2.0", changelog)
@@ -69,7 +72,8 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("dist/mcp-boundary-0.4.0.zip", text)
         self.assertIn("Target state", text)
         self.assertIn("Actual state", text)
-        self.assertIn("`0.4.0` draft", text)
+        self.assertIn("**Approved**", text)
+        self.assertIn("[0.4.1](0.4.1.md)", text)
         self.assertIn("public directory lists `0.3.0`", text)
         self.assertIn("35 files", text)
         self.assertIn("no new listing", text)
@@ -78,6 +82,17 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("historical observation", text)
         self.assertIn("not byte identity with a local package", text)
         self.assertIn("local surrogate", text)
+
+    def test_corrected_directory_submission_uses_existing_listing(self) -> None:
+        text = DIRECTORY_SUBMISSION.read_text(encoding="utf-8")
+        state = (ROOT / "docs/current-state.md").read_text(encoding="utf-8")
+        self.assertIn("plugins_6aa72e81844081918770991deb1dbfc8", text)
+        self.assertIn("**Version:** `0.4.1`", text)
+        self.assertIn("**Submission type:** **Skills only**", text)
+        self.assertIn("**Developer name:** Yifei Fang", text)
+        self.assertIn("`0.4.1` as **Draft**", text)
+        self.assertIn("`0.3.0` live, `0.4.0` approved, `0.4.1` draft", state)
+        self.assertIn(f"dist/{package_plugin.ARCHIVE.name}", text)
 
     def test_release_notes_preserve_evaluation_boundaries(self) -> None:
         notes = RELEASE_NOTES.read_text(encoding="utf-8")
@@ -93,18 +108,25 @@ class ReleaseSubmissionTests(unittest.TestCase):
         self.assertIn("not installed activation", notes)
         self.assertIn("October snapshot only", notes)
 
-    def test_release_records_match_fresh_archive(self) -> None:
+    def test_github_release_records_match_published_checksum(self) -> None:
+        state = (ROOT / "docs/current-state.md").read_text(encoding="utf-8")
+        package_row = next(line for line in state.splitlines() if line.startswith("| Release package |"))
+        for record in (package_row, RELEASE_SUBMISSION.read_text(), RELEASE_NOTES.read_text()):
+            self.assertEqual(re.findall(r"SHA-256(?: is|:)? `([0-9a-f]{64})`", record), [RELEASE_SHA256])
+
+    def test_directory_records_match_fresh_archive(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / package_plugin.ARCHIVE.name
             self.assertEqual(package_plugin.write_archive(archive), 35)
             digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         state = (ROOT / "docs/current-state.md").read_text(encoding="utf-8")
-        package_row = next(line for line in state.splitlines() if line.startswith("| Release package |"))
-        for record in (package_row, RELEASE_SUBMISSION.read_text(), RELEASE_NOTES.read_text()):
+        self.assertNotEqual(digest, RELEASE_SHA256)
+        package_row = next(line for line in state.splitlines() if line.startswith("| Directory package |"))
+        for record in (package_row, DIRECTORY_SUBMISSION.read_text()):
             self.assertEqual(re.findall(r"SHA-256(?: is|:)? `([0-9a-f]{64})`", record), [digest])
 
     def test_install_commands_use_published_tag(self) -> None:
-        tag = "v" + VERSION.read_text(encoding="utf-8").strip()
+        tag = "v" + RELEASE_NOTES.stem
         install_pages = (
             SITE,
             ROOT / "site/zh/index.html",

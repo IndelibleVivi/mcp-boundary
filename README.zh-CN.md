@@ -29,6 +29,8 @@ codex plugin add mcp-boundary@mcp-boundary
 
 此命令固定安装 GitHub 稳定版 `v0.4.0`。安装后重启 Codex。若要跟踪开发分支，可改用 `--ref main`。
 
+[0.4.1 目录提交包](docs/submission/0.4.1.md) 将插件作者和开发者署名修正为 Yifei Fang。内置 skill 与 `v0.4.0` 一致。
+
 示例：
 
 ```text

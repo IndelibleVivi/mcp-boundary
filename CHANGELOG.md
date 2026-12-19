@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (directory candidate)
+
+- Set the plugin author and directory developer to Yifei Fang in the portable and Codex manifests. The bundled skill and its references match `0.4.0` byte for byte.
+
 ## 0.4.0
 
 - Refresh extension and host recipes as assessed on `2026-12-18`: update OpenAI native entrypoints to `OpenAI MCP Extensions 0.3.0` (`0.2.2` and `0.3.0`, adding `deepLink` URL patterns, domain verification, `openai/notifications/navigate` vs mobile host-context updates, mobile `ui/message` resource-link parity, annotations, `localNetwork`/`loopbackNetwork` permissions, resource pickers, and `requestFormInput`), and update Tasks/Events selection to Final `SEP-3415` (`io.modelcontextprotocol/events` Beta with `events/list`, `events/poll`, `events/stream`, `events/subscribe`, and `-32023`..`-32027`).

@@ -29,6 +29,8 @@ codex plugin add mcp-boundary@mcp-boundary
 
 This command pins the stable GitHub release `v0.4.0`. Restart Codex after installation. Use `--ref main` to follow development.
 
+The [0.4.1 directory package](docs/submission/0.4.1.md) credits Yifei Fang as plugin author and developer. It bundles the same skill as `v0.4.0`.
+
 Example tasks:
 
 ```text
