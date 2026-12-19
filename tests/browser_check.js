@@ -62,7 +62,9 @@ async (page) => {
     assert(page.url().includes('stage=after'), `${route}: running cycle URL`);
     await page.locator('#trace-cycle').click();
     assert(await page.locator('#trace-cycle').getAttribute('aria-pressed') === 'false', 'cycle stopped');
+    const destination = new URL(route.startsWith('zh/') ? './' : './zh/', root);
     await page.locator('.language').click();
+    await page.waitForURL(url => url.pathname === destination.pathname, { waitUntil: 'domcontentloaded' });
     assert(await page.locator('#node-grid').getAttribute('data-state') === 'after', 'cycle handoff');
     assert(await page.locator('#task-inspect').getAttribute('aria-selected') === 'true', 'cycle preserved task');
   }
